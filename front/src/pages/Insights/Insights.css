@@ -1,0 +1,4 @@
+/* News & Insights page (/insights).
+   Page-specific styles only. Site colours are set in src/styles/theme.css. */
+.page--insights { --page-accent: var(--color-secondary); }
+.page--insights .fitem { border-left-color: var(--color-primary); }

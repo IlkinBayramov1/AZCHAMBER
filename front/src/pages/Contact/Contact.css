@@ -1,0 +1,4 @@
+/* Contact page (/contact).
+   Page-specific styles only. Site colours are set in src/styles/theme.css. */
+.page--contact { --page-accent: var(--color-accent); }
+.page--contact .form { border-top-color: var(--color-accent); }

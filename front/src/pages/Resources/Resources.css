@@ -1,0 +1,4 @@
+/* Resources page (/resources).
+   Page-specific styles only. Site colours are set in src/styles/theme.css. */
+.page--resources { --page-accent: var(--color-primary-light); }
+.page--resources .fitem__meta { color: var(--color-secondary); }

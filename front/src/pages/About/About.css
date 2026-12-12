@@ -1,0 +1,4 @@
+/* About page (/about).
+   Page-specific styles only. Site colours are set in src/styles/theme.css. */
+.page--about { --page-accent: var(--color-accent); }
+.page--about .facts { border-top-color: var(--color-accent); }

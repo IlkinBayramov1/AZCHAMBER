@@ -1,0 +1,4 @@
+/* Events page (/events).
+   Page-specific styles only. Site colours are set in src/styles/theme.css. */
+.page--events { --page-accent: var(--color-accent); }
+.page--events .fitem__meta::before { content: "When / where: "; font-weight: 700; color: var(--color-text-muted); }

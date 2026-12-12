@@ -1,0 +1,7 @@
+/* Membership page (/membership).
+   Page-specific styles only. Site colours are set in src/styles/theme.css. */
+.page--membership { --page-accent: var(--color-accent); }
+/* Show the five membership categories in a single row on wide screens */
+@media (min-width: 1400px) { .page--membership .tiers { grid-template-columns: repeat(3, 1fr); } }
+.page--membership .table td { text-align: center; }
+.page--membership .table td:first-child, .page--membership .table th:first-child { text-align: left; }

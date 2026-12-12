@@ -1,0 +1,3 @@
+/* Partnerships page (/partnerships).
+   Page-specific styles only. Site colours are set in src/styles/theme.css. */
+.page--partnerships { --page-accent: var(--color-accent); }

@@ -1,0 +1,55 @@
+/* =====================================================================
+   AZ CHAMBER — THEME
+   ---------------------------------------------------------------------
+   This is the ONLY file you need to edit to change the site's colours,
+   fonts and shapes. Every other CSS file uses these variables.
+
+   Example: to make the brand green, change --color-primary,
+   --color-primary-dark and --color-primary-light below and save.
+   ===================================================================== */
+
+:root {
+  /* ---------- Brand colours ---------- */
+  --color-primary: #14283f;        /* main brand colour: nav bar, buttons, headings */
+  --color-primary-dark: #0d1c2d;   /* darker shade: top strip, overlays */
+  --color-primary-light: #203d59;  /* lighter shade: hover states */
+  --color-accent: #b18a52;         /* accent: highlights, active indicators */
+  --color-accent-dark: #8e6c3c;    /* accent hover */
+  --color-accent-light: #d9b77e;   /* accent on dark backgrounds */
+  --color-secondary: #0f5c63;      /* secondary: links, icons, tags */
+  --color-secondary-light: #e4efee;/* secondary tint: tag and icon backgrounds */
+
+  /* ---------- Neutrals ---------- */
+  --color-bg: #ffffff;             /* page background */
+  --color-surface: #f3f5f7;        /* light grey panels */
+  --color-surface-alt: #f4f2ed;    /* warm ivory panels */
+  --color-border: #d9dee3;         /* default borders */
+  --color-border-strong: #a9b4bf;  /* form inputs, strong dividers */
+  --color-text: #1d2833;           /* body text */
+  --color-text-muted: #4f5e6d;     /* secondary text */
+  --color-text-subtle: #7d8893;    /* captions, notes */
+  --color-on-primary: #ffffff;     /* text on primary backgrounds */
+  --color-on-primary-muted: #c3ccd5;
+  --color-footer-bg: #0f2133;      /* footer background */
+
+  /* ---------- Status ---------- */
+  --color-info: #1d4f7a;
+  --color-info-bg: #e8eff6;
+  --color-success: #2e7d5b;
+  --color-warning: #8a5a12;
+  --color-warning-bg: #fbf3e4;
+  --color-focus: #f2b632;          /* keyboard focus outline (accessibility) */
+
+  /* ---------- Typography ---------- */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-heading: var(--font-sans);          /* set to var(--font-serif) for an editorial look */
+  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --weight-heading: 700;
+
+  /* ---------- Shape & layout ---------- */
+  --radius: 2px;                   /* 0 = fully square, 4px = softer */
+  --container: 1280px;
+  --header-offset: 150px;          /* space kept above anchors when scrolling */
+  --shadow: 0 2px 4px rgba(0, 0, 0, .06), 0 12px 28px -14px rgba(0, 0, 0, .22);
+  --transition: 160ms ease;
+}

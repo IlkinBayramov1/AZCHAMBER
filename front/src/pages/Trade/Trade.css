@@ -1,0 +1,4 @@
+/* Business & Trade page (/business-trade).
+   Page-specific styles only. Site colours are set in src/styles/theme.css. */
+.page--trade { --page-accent: var(--color-secondary); }
+.page--trade .fitem { border-left-color: var(--color-accent); }

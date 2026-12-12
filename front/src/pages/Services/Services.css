@@ -1,0 +1,4 @@
+/* Services page (/services).
+   Page-specific styles only. Site colours are set in src/styles/theme.css. */
+.page--services { --page-accent: var(--color-secondary); }
+.page--services .explorer__list button.is-active { box-shadow: inset 4px 0 0 var(--color-secondary-light); }

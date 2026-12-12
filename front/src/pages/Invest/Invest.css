@@ -1,0 +1,4 @@
+/* Invest in Azerbaijan page (/invest).
+   Page-specific styles only. Site colours are set in src/styles/theme.css. */
+.page--invest { --page-accent: var(--color-accent); }
+.page--invest .table td:nth-child(3) { color: var(--color-text); }

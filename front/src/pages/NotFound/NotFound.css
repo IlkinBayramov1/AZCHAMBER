@@ -1,0 +1,7 @@
+/* 404 page. Page-specific styles only. Site colours are set in src/styles/theme.css. */
+.not-found { padding: 72px 0 96px; }
+.not-found h1 { margin-top: 8px; font-size: 44px; }
+.not-found p { max-width: 640px; margin-top: 16px; font-size: 18px; color: var(--color-text-muted); }
+.not-found h2 { margin-top: 36px; font-size: 20px; }
+.not-found ul { margin: 12px 0 32px; padding-left: 20px; font-size: 17px; }
+.not-found li + li { margin-top: 6px; }

@@ -1,0 +1,4 @@
+/* Home page (/). Hero and quick tiles are styled in components/HomeHero/HomeHero.css.
+   Page-specific styles only. Site colours are set in src/styles/theme.css. */
+.page--home .section:first-of-type { border-top: 0; }
+.page--home .tone-navy .section-title { max-width: 720px; }

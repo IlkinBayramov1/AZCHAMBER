@@ -1,0 +1,4 @@
+/* Member Portal page (/member-portal).
+   Page-specific styles only. Site colours are set in src/styles/theme.css. */
+.page--member-portal { --page-accent: var(--color-primary); }
+.page--member-portal .form { max-width: 720px; }
