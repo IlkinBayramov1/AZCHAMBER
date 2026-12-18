@@ -1,5 +1,4 @@
 /* Sectors page (/sectors).
-   Page-specific styles only. Site colours are set in src/styles/theme.css. */
-.page--sectors { --page-accent: var(--color-secondary); }
-/* Many sectors: make the list scroll on desktop */
+   Page-specific styles only. Shared section styles live in components/Blocks/Blocks.css. */
+/* Twelve sectors: the list scrolls on wide screens so the detail panel stays in view */
 @media (min-width: 1100px) { .page--sectors .explorer__list { max-height: 640px; overflow: auto; } }

@@ -4,59 +4,58 @@ import type { Block } from "../../types";
 import "./Resources.css";
 
 const blocks: Block[] = [
-  { t: "intro", eyebrow: "Resources", h: "AZ Chamber's information centre",
-    lead: "Guides, reports, templates and data for doing business in and with Azerbaijan — searchable, filterable and regularly reviewed.",
-    p: ["For example, a foreign investor planning to open a company in Azerbaijan will find a step-by-step guide here, along with links to official sources and the option to request a referral to a licensed adviser.", "Some resources are public; others are reserved for members. Every document shows its publication date and language."],
-    facts: [["Access", "Public & members-only"], ["Formats", "PDF · DOCX · Articles"], ["Languages", "EN · AZ · RU"]] },
+  { t: "intro", h: "Guides and documents for Hungary–Azerbaijan business",
+    lead: "Guides, reports and templates for companies trading or investing between Hungary and Azerbaijan. The library is being built, and documents will appear here as we publish them.",
+    p: ["For example, a Hungarian food producer planning its first shipment to Baku will find a guide to Azerbaijani import rules, links to official sources and a way to ask us for a customs broker or lawyer. An Azerbaijani company opening an office in Budapest will find the same for Hungary.", "Some documents will be public and others for members only. Each one shows its publication date and language."] },
 
-  { t: "filter", tone: "grey", eyebrow: "Library", h: "Resource library", d: "The library structure at launch. Documents will be added as they are published.",
+  { t: "filter", tone: "grey", h: "Resource library", d: "The planned library structure. These items are placeholders and cannot be downloaded yet.",
     cats: s("Guides|Reports|Templates|Regulatory"),
     items: [
-      { cat: "Guides", title: "Business Guide: Starting a Company", text: "Legal forms, registration steps, banking and first obligations.", meta: "Public · PDF" },
-      { cat: "Guides", title: "Investment Guide", text: "Investment environment, sectors, zones and the investment process.", meta: "Public · PDF" },
-      { cat: "Guides", title: "Export Guide", text: "Export readiness, procedures, documents and target markets.", meta: "Public · PDF" },
-      { cat: "Guides", title: "Import Guide", text: "Customs, duties, certification and distribution in Azerbaijan.", meta: "Public · PDF" },
-      { cat: "Guides", title: "Tax Guide", text: "Overview of main taxes, reporting and incentive regimes.", meta: "Public · PDF" },
-      { cat: "Reports", title: "Country Report: Azerbaijan", text: "Economy, trade, investment and business environment.", meta: "Members · PDF" },
-      { cat: "Reports", title: "Industry Reports", text: "In-depth sector studies.", meta: "Members · PDF" },
-      { cat: "Templates", title: "Templates & Documents", text: "NDA, letter of intent and meeting templates for members.", meta: "Members · DOCX" },
-      { cat: "Regulatory", title: "Legal & Regulatory Updates", text: "Summaries of changes affecting business.", meta: "Public · Article" },
+      { cat: "Guides", title: "Setting up a company in Azerbaijan", text: "Legal forms, registration steps, banking and first obligations, for Hungarian and EU companies.", meta: "Public · PDF · Coming soon" },
+      { cat: "Guides", title: "Setting up a company in Hungary", text: "Legal forms, registration, tax and residence permits, for Azerbaijani companies.", meta: "Public · PDF · Coming soon" },
+      { cat: "Guides", title: "Exporting from Hungary to Azerbaijan", text: "Documents, customs, certification and finding buyers.", meta: "Public · PDF · Coming soon" },
+      { cat: "Guides", title: "Selling to the EU through Hungary", text: "EU rules, customs and distribution for Azerbaijani exporters.", meta: "Public · PDF · Coming soon" },
+      { cat: "Guides", title: "Tax basics in both countries", text: "Main taxes, reporting and where to check current rates.", meta: "Public · PDF · Coming soon" },
+      { cat: "Reports", title: "Country briefing: Azerbaijan", text: "Economy, trade and business conditions, written for Hungarian companies.", meta: "Members · PDF · Coming soon" },
+      { cat: "Reports", title: "Sector briefings", text: "Short studies on energy, agriculture, water, ICT and logistics in the corridor.", meta: "Members · PDF · Coming soon" },
+      { cat: "Templates", title: "Templates for members", text: "NDA, letter of intent and meeting note templates in English.", meta: "Members · DOCX · Coming soon" },
+      { cat: "Regulatory", title: "Rule changes", text: "Short summaries of new rules that affect business between the two countries.", meta: "Public · Article · Coming soon" },
     ] },
 
-  { t: "cards", eyebrow: "Academy", h: "AZ Chamber Academy", d: "Practical training for managers, exporters and entrepreneurs. Certificates are issued only on completion of real training and assessment.", cols: 3,
+  { t: "cards", h: "Briefings and workshops", d: "Short practical sessions for managers and exporters working between Hungary and Azerbaijan. Topics and dates will be announced in the events calendar.", cols: 3,
     items: [
-      { icon: "globe", title: "International Trade", text: "Incoterms, contracts, payments and trade documents." },
-      { icon: "ship", title: "Export Management", text: "From export readiness to managing foreign distributors." },
-      { icon: "chart", title: "Business Development", text: "Sales, partnerships and market expansion." },
-      { icon: "shield", title: "Corporate Governance", text: "Boards, compliance and transparency." },
-      { icon: "spark", title: "Entrepreneurship", text: "Building and scaling a company." },
-      { icon: "users", title: "Leadership", text: "Leading teams and organisations." },
-      { icon: "handshake", title: "Negotiation Skills", text: "Preparing and conducting business negotiations." },
-      { icon: "briefcase", title: "Investment Fundamentals", text: "Understanding investment, valuation and due diligence." },
-      { icon: "cpu", title: "Digital Transformation", text: "Digital tools, processes and business models." },
+      { icon: "globe", title: "Trading with Azerbaijan", text: "Incoterms, contracts, payments and trade documents." },
+      { icon: "ship", title: "Exporting to the EU", text: "EU rules and distribution for Azerbaijani companies." },
+      { icon: "chart", title: "Finding partners", text: "How to prepare for B2B meetings and trade missions." },
+      { icon: "shield", title: "Compliance", text: "Sanctions screening, anti-corruption rules and data protection." },
+      { icon: "spark", title: "Public funding", text: "Where to find official export and investment support in each country." },
+      { icon: "users", title: "Working across cultures", text: "Business customs in Hungary and Azerbaijan." },
+      { icon: "handshake", title: "Negotiation", text: "Preparing for negotiations with partners from the other country." },
+      { icon: "briefcase", title: "Investment basics", text: "Due diligence and choosing advisers in a new market." },
+      { icon: "cpu", title: "Digital procedures", text: "Online registration, tax and customs systems in both countries." },
     ] },
 
-  { t: "columns", tone: "navy", eyebrow: "Academy formats", h: "How we teach",
+  { t: "columns", tone: "grey", h: "How sessions run", d: "Four formats, depending on the topic and the audience.",
     items: [
-      { title: "Online courses", text: "Self-paced courses available in the Member Portal." },
-      { title: "Live webinars", text: "Interactive online sessions with experts." },
-      { title: "Workshops", text: "In-person, practical workshops led by practitioners." },
-      { title: "Corporate programmes", text: "Tailored training for company teams." },
+      { title: "Recorded briefings", text: "Short recordings members can watch in the Member Portal." },
+      { title: "Live webinars", text: "Online sessions with a speaker and time for questions." },
+      { title: "Workshops", text: "In-person workshops in Budapest, and some in Baku." },
+      { title: "Company briefings", text: "A session for one company's team, on request." },
     ] },
 
-  { t: "split", eyebrow: "Data", h: "Business Intelligence Center", img: "office",
-    p: ["The Business Intelligence Center will bring together economic indicators, trade statistics, import and export trends, sector performance and investment statistics.", "Every dataset carries its source and date, and an interactive dashboard is planned for a later phase."],
-    points: ["Economic indicators", "Trade statistics", "Import/export trends", "Sector performance", "Investment statistics", "Business confidence surveys", "Regional comparisons"] },
+  { t: "split", h: "Trade and market data", img: "office",
+    p: ["We plan to collect basic data on trade and investment between Hungary and Azerbaijan, taken from official sources such as the Hungarian Central Statistical Office (KSH) and Azerbaijan's State Statistical Committee.", "Each dataset will show its source and date. An online dashboard may follow later."],
+    points: ["Economic indicators", "Bilateral trade", "Import and export trends", "Sector data", "Investment data", "Member surveys", "Comparisons between the two countries"] },
 
-  { t: "accordion", tone: "ivory", eyebrow: "FAQ", h: "Resource questions",
+  { t: "accordion", h: "Resource questions",
     items: [
-      ["How do I access members-only resources?", "Log in to the Member Portal. Members-only documents are marked in the library."],
-      ["How often are guides updated?", "Guides are reviewed regularly and show their last update date."],
-      ["Are the guides legal advice?", "No. They provide general information. For specific cases, consult a licensed adviser."],
+      ["How do I get members-only documents?", "Log in to the Member Portal. Members-only documents are marked in the library."],
+      ["How often are guides updated?", "We review guides regularly, and each shows the date it was last updated."],
+      ["Are the guides legal advice?", "No. They give general information. For your own case, ask a licensed adviser in the country concerned."],
     ] },
 ];
 
 export default function Resources() {
   return <PageLayout className="page--resources" nav="Resources" title="Resources" eyebrow="Information centre" img="office"
-    intro="Guides, reports, templates and training for doing business in and with Azerbaijan." blocks={blocks} />;
+    intro="Guides, reports, templates and briefings for business between Hungary and Azerbaijan." blocks={blocks} />;
 }

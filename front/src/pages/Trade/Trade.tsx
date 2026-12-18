@@ -1,84 +1,64 @@
 import PageLayout from "../../layouts/PageLayout/PageLayout";
-import { s, TBA } from "../../utils";
 import type { Block } from "../../types";
 import "./Trade.css";
 
 const blocks: Block[] = [
-  { t: "intro", eyebrow: "Business & trade", h: "Trade with Azerbaijan — and through it",
-    lead: "Azerbaijan is both a market of its own and a transit hub between Europe, Central Asia, Russia, Iran and Türkiye. We help companies use both.",
+  { t: "intro", h: "Trade between Hungary and Azerbaijan, in both directions",
+    lead: "Hungarian companies sell to and buy from Azerbaijan. Azerbaijani companies use Hungary to reach customers in the EU single market. We help both sides find partners and prepare before goods move.",
     p: [
-      "Whether you want to export Azerbaijani products, import into Azerbaijan or route goods through the Caspian, success depends on the right partners and on understanding procedures before goods move.",
-      "This section brings together trade opportunities, import and export guides, partner search, trade missions and the Business Opportunities Board, where companies publish verified trade needs.",
-    ],
-    facts: [["Main port", "Port of Baku, Alat"], ["Key routes", "Middle Corridor · North–South"], ["Rail link to Türkiye", "Baku–Tbilisi–Kars"], ["Currency", "Azerbaijani manat (AZN)"]] },
-
-  { t: "cards", tone: "grey", eyebrow: "Opportunities", h: "Types of trade opportunities", cols: 3,
-    items: [
-      { icon: "ship", title: "Import opportunities", text: "Foreign suppliers finding buyers, distributors and agents in Azerbaijan." },
-      { icon: "globe", title: "Export opportunities", text: "Azerbaijani producers finding buyers and distributors abroad." },
-      { icon: "truck", title: "Distribution", text: "Distribution and agency agreements for consumer and industrial products." },
-      { icon: "factory", title: "Supply & sourcing", text: "Reliable suppliers of raw materials, components and services." },
-      { icon: "handshake", title: "Joint ventures", text: "Partnerships combining foreign know-how with local presence." },
-      { icon: "briefcase", title: "Manufacturing partnerships", text: "Contract manufacturing and joint production in industrial parks." },
+      "Most problems in this trade come from the wrong partner or from rules discovered too late. Hungary applies EU customs and product rules. Azerbaijan has its own customs code, tariffs and conformity requirements. Goods usually travel a long way, often across the Caspian Sea and the Black Sea.",
+      "This page brings together export guides for both directions, the main transport routes, the Business Opportunities Board, producer profiles and trade missions. For a partner search, write to us through the Contact page.",
     ] },
 
-  { t: "tabs", eyebrow: "Guides", h: "Export and import guides", d: "General orientation. For specific cases, our team refers you to licensed customs and legal professionals.",
+  { t: "tabs", h: "Export guides", d: "General orientation only. For a specific shipment, we refer you to licensed customs brokers and lawyers.",
     items: [
-      { label: "Export from Azerbaijan", title: "Exporting Azerbaijani products", img: "agriculture", text: "Azerbaijan exports energy products and a growing range of non-oil goods, including fruit and vegetables, hazelnuts, other agricultural products, chemicals and processed food.", points: ["Assessing export readiness and capacity", "Selecting target markets", "Export procedures and documentation", "Certification and product standards", "Logistics and transport options", "Pricing, payment terms and Incoterms"] },
-      { label: "Import to Azerbaijan", title: "Importing into Azerbaijan", img: "containers", text: "Foreign suppliers entering the market need to understand customs procedures, taxes on import, product requirements and how distribution works locally.", points: ["Customs declaration and clearance", "Import duties and VAT on import", "Product certification requirements", "Finding distributors and agents", "Local market research", "Labelling and language requirements"] },
-      { label: "Transit & logistics", title: "Using Azerbaijan as a transit hub", img: "port", text: "Goods moving between China, Central Asia and Europe, or between Russia and Iran, can transit Azerbaijan by rail, road and Caspian ferry.", points: ["Middle Corridor routing", "North–South Corridor routing", "Port of Baku at Alat", "Alat Free Economic Zone", "Freight forwarders and logistics partners", "Warehousing and consolidation"] },
+      { label: "Hungary to Azerbaijan", title: "Exporting from Hungary to Azerbaijan", text: "Azerbaijan applies its own customs rules, import duties and VAT, product certification and labelling requirements. Hungarian exporters usually work through a local distributor or agent who knows the market.", points: ["Checking demand and competitors in Azerbaijan", "Finding a distributor or agent", "Azerbaijani customs declaration and duties", "Certification and labelling requirements", "Transport route and Incoterms", "Payment terms and currency (AZN)"] },
+      { label: "Azerbaijan to Hungary & EU", title: "Exporting from Azerbaijan to Hungary and the EU", text: "Goods entering Hungary are cleared under EU customs rules and then circulate freely in the EU single market. Products must meet EU requirements, for example on food safety, plant health or CE marking.", points: ["EU customs declaration and import duties", "EU product standards and CE marking", "Food safety and plant health rules", "Labelling in Hungarian or the language of the target market", "Finding importers and distributors in Hungary", "Pricing in HUF or EUR"] },
+      { label: "Logistics", title: "Moving goods between the two countries", text: "There is no single standard route. Companies choose between rail, road, sea and air depending on the goods, volume and time.", points: ["Middle Corridor through the Caspian and the South Caucasus", "Black Sea ports in Georgia and Romania", "Road and rail via Türkiye", "Air freight on the Budapest–Baku route", "Freight forwarders in both countries", "Warehousing and consolidation"] },
     ] },
 
-  { t: "explorer", tone: "ivory", eyebrow: "Connectivity", h: "Azerbaijan's trade corridors",
+  { t: "explorer", tone: "grey", h: "Transport routes between Hungary and Azerbaijan", d: "Select a route to see how goods can move between the two countries.",
     items: [
-      { label: "Middle Corridor", title: "Middle Corridor (Trans-Caspian route)", img: "ship", text: "Connects China and Central Asia with Europe via the Caspian Sea, Azerbaijan, Georgia and Türkiye.", points: ["Caspian ferry and rail connections", "Transit via the Port of Baku", "Onward rail to Georgia and Türkiye", "Alternative to northern and maritime routes"] },
-      { label: "North–South Corridor", title: "International North–South Transport Corridor", img: "containers", text: "Links Russia and Northern Europe with Iran, the Gulf and South Asia, with Azerbaijan along the western Caspian shore.", points: ["Road and rail through Azerbaijan", "Connection to Iranian ports", "Access to Gulf and South Asian markets"] },
-      { label: "Caspian connectivity", title: "Caspian Sea connectivity", img: "port", text: "Ferry and cargo links connect Azerbaijan with Kazakhstan and Turkmenistan across the Caspian Sea.", points: ["Ferry connections", "Container and bulk shipping", "Link to Central Asian rail networks"] },
-      { label: "Regional logistics", title: "Regional logistics networks", img: "industry", text: "Logistics hubs, industrial parks and warehousing around Baku and in the regions support consolidation and distribution.", points: ["Logistics centres near Baku", "Industrial parks", "Warehousing", "Freight forwarding"] },
+      { label: "Middle Corridor", title: "Middle Corridor (Trans-Caspian route)", text: "Links Central Asia and China with Europe across the Caspian Sea, Azerbaijan and Georgia, then onward by sea or land. Hungarian and Azerbaijani cargo can use parts of it.", points: ["Caspian ferry connections to the Port of Baku at Alat", "Rail from Azerbaijan to Georgia", "Onward routes via the Black Sea or Türkiye", "Rail and road links into Hungary"] },
+      { label: "Black Sea ports", title: "Black Sea ports", text: "Cargo between the South Caucasus and Central Europe often crosses the Black Sea between Georgian ports and ports in Romania or Bulgaria, then continues by rail or road to Hungary.", points: ["Georgian ports of Poti and Batumi", "Ro-ro and container links across the Black Sea", "Onward rail and road from Romania to Hungary"] },
+      { label: "Via Türkiye", title: "Road and rail via Türkiye", text: "Goods can travel overland through Georgia and Türkiye, then through the Balkans to Hungary.", points: ["Baku–Tbilisi–Kars railway", "Road freight through Türkiye and the Balkans", "Transit procedures in several countries"] },
+      { label: "Air freight", title: "Air freight", text: "Direct flights between Budapest and Baku are an option for small, urgent or high-value shipments.", points: ["Samples and spare parts", "Pharmaceuticals and medical goods", "Express shipments"] },
     ] },
 
-  { t: "form", eyebrow: "Find a partner", h: "Find a business partner", d: "Search the business directory by company, industry, country, product or service. Contact requests are sent through AZ Chamber.",
-    fields: s("Company name|Industry|Country|Product|Service|Business type"),
-    options: { "Business type": s("Manufacturer|Distributor|Wholesaler|Retailer|Service provider|Exporter|Importer"), Industry: s("Agriculture & Food|Energy|Construction|Chemicals|Textiles|ICT|Logistics|Other") },
-    cta: "Search the directory" },
-
-  { t: "process", tone: "grey", eyebrow: "Trade missions", h: "How a trade mission works", d: "AZ Chamber organises outgoing and incoming trade missions, alone or with partners.",
+  { t: "cards", h: "Business opportunities board", d: "Companies will post trade needs here. Our team checks the company and the listing before it goes online. The board opens with the Member Portal; these are the listing types it will carry.", cols: 3,
     items: [
-      { title: "Announcement", text: "We announce the mission, destination, sectors and participation conditions on the website and by newsletter." },
-      { title: "Application", text: "Companies apply with a short profile and the type of partners they are looking for." },
-      { title: "Preparation", text: "We research the market and arrange one-to-one meetings with suitable companies at the destination." },
-      { title: "Mission", text: "Delegates attend briefings, company visits and pre-arranged B2B meetings." },
-      { title: "Report & follow-up", text: "We publish a mission report and help participants follow up on promising contacts." },
+      { icon: "truck", title: "Looking for distributors", text: "A producer in one country seeks a distributor or agent in the other." },
+      { icon: "factory", title: "Looking for suppliers", text: "A buyer seeks suppliers of products, materials or services." },
+      { icon: "ship", title: "Offering products", text: "A manufacturer offers products for export to Hungary, Azerbaijan or the wider EU." },
+      { icon: "briefcase", title: "Manufacturing partners", text: "A company seeks contract manufacturing or joint production in either country." },
+      { icon: "handshake", title: "Joint ventures", text: "A company seeks a partner with a local presence and contacts in the other country." },
+      { icon: "chart", title: "Seeking investors", text: "A company or project seeks equity or a strategic investor." },
     ] },
 
-  { t: "table", eyebrow: "Calendar", h: "Trade mission calendar", head: s("Mission|Direction|Sectors|Dates|Status"),
-    rows: [["Trade mission programme", "Outgoing & incoming", "Multi-sector", TBA, "Calendar to be published"]] },
+  { t: "split", tone: "grey", h: "Producer profiles", img: "agriculture",
+    p: ["Producer profiles will present Azerbaijani producers to buyers in Hungary and the EU, and Hungarian producers to buyers in Azerbaijan. Members can use them as one more sales channel.", "Each profile shows the product range, current export markets, certificates held, minimum order quantity, production capacity and contact details."],
+    points: ["Food & agriculture", "Beverages", "Fruit & nuts", "Agricultural machinery", "Industrial products", "Chemicals", "Pharmaceuticals", "Construction materials", "Water technology", "Carpets & handicrafts"] },
 
-  { t: "filter", tone: "ivory", eyebrow: "Opportunities", h: "Business opportunities board", d: "Companies post verified trade needs. Every listing is moderated before publication. Below are the listing formats.",
-    cats: s("Distribution|Supply|Investment|Products|Manufacturing"),
+  { t: "columns", h: "How a trade mission works", d: "AZCHAM organises missions from Budapest to Baku and delegations from Azerbaijan to Hungary. The mission calendar will be published here and in the newsletter.", link: ["Ask about partner search", "/contact?inquiry-type=Trade%20%26%20export", "contact-form"],
     items: [
-      { cat: "Distribution", title: "Looking for distributors", text: "A producer seeks distributors or agents in a target market.", meta: "Listing format" },
-      { cat: "Supply", title: "Looking for suppliers", text: "A buyer seeks reliable suppliers of products, materials or services.", meta: "Listing format" },
-      { cat: "Investment", title: "Seeking investors", text: "A company or project seeks equity or strategic investment.", meta: "Listing format" },
-      { cat: "Products", title: "Offering products", text: "A manufacturer presents products available for export or local sale.", meta: "Listing format" },
-      { cat: "Manufacturing", title: "Seeking manufacturing partners", text: "A company seeks contract manufacturing or joint production.", meta: "Listing format" },
-      { cat: "Distribution", title: "Joint venture partner", text: "A company seeks a partner to establish a joint venture.", meta: "Listing format" },
+      { title: "Announcement", text: "We announce the destination, dates, sectors and conditions on the website and in the newsletter." },
+      { title: "Application", text: "Companies apply with a short profile and say which partners they want to meet." },
+      { title: "Preparation", text: "We prepare a briefing and arrange one-to-one meetings with companies at the destination." },
+      { title: "Mission", text: "Participants attend briefings, company visits and pre-arranged B2B meetings." },
+      { title: "Report & follow-up", text: "We publish a short mission report and help participants follow up their contacts." },
     ] },
 
-  { t: "split", eyebrow: "Showcase", h: "Made in Azerbaijan", img: "agriculture",
-    p: ["Made in Azerbaijan presents Azerbaijani producers and their products to international buyers — an additional international sales channel for local companies.", "Each producer profile shows the product catalogue, export markets, certifications, minimum order quantity, production capacity and contact details."],
-    points: ["Food & Agriculture", "Beverages", "Textiles", "Carpets & Handicrafts", "Industrial Products", "Chemicals", "Construction Materials", "Cosmetics", "Furniture", "Technology Products"] },
 
-  { t: "accordion", eyebrow: "FAQ", h: "Trade questions",
+  { t: "accordion", tone: "grey", h: "Trade questions",
     items: [
-      ["Can AZ Chamber clear my goods through customs?", "No. Customs clearance is carried out by licensed customs brokers. We guide you and refer you to qualified partners."],
-      ["How are opportunity listings verified?", "Our team checks the company and the content of each listing before it is published."],
-      ["Can non-members post opportunities?", "Posting is planned primarily for members; non-members may be able to post with a listing fee."],
-      ["Do you issue Certificates of Origin?", "Only where legally permitted. Until then, we provide information and refer companies to authorised bodies."],
+      ["Can AZCHAM clear my goods through customs?", "No. Customs clearance in Hungary or Azerbaijan is done by licensed customs brokers. We give general guidance and refer you to brokers we know."],
+      ["How are opportunity listings checked?", "Our team checks the company and the content of each listing before it is published."],
+      ["Can non-members post opportunities?", "Posting is planned mainly for members. Non-members may be able to post for a fee, to be announced."],
+      ["Do you issue Certificates of Origin?", "No. AZCHAM is a private association and does not issue them. We can tell you which authority issues them in Hungary or Azerbaijan."],
     ] },
 ];
 
 export default function Trade() {
-  return <PageLayout className="page--trade" nav="Business & Trade" title="Business & Trade" eyebrow="Trade & export" img="port"
-    intro="Opportunities, partners and guidance for importing to, exporting from and trading through Azerbaijan." blocks={blocks} />;
+  return <PageLayout className="page--trade" nav="Business & trade" title="Business & trade" eyebrow="Trade & export" img="port"
+    intro="Partners, routes and practical guidance for trade between Hungary and Azerbaijan." blocks={blocks} />;
 }

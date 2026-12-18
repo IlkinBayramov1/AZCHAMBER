@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 72" width="240" height="72" role="img" aria-label="Baku Digital Labs (sample logo)">
+  <g transform="translate(6 12)"><path d="M4 18 Q14 8 24 18 T44 18" stroke="#6b3fa0" stroke-width="6" fill="none"/><path d="M4 32 Q14 22 24 32 T44 32" stroke="#6b3fa0" stroke-width="6" fill="none" opacity=".6"/></g>
+  <text x="66" y="36" font-family="'Trebuchet MS', Arial, sans-serif" font-weight="700" font-size="22" letter-spacing="0" fill="#1b2430">Baku</text>
+  <text x="66" y="56" font-family="'Trebuchet MS', Arial, sans-serif" font-weight="400" font-size="12" letter-spacing="1.5" fill="#6b3fa0">DIGITAL LABS</text>
+</svg>

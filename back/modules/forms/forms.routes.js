@@ -25,7 +25,7 @@ const newsletterSchema = z.object({
 router.post(
   "/submit",
   formLimiter,
-  uploadFiles.array("files", 3),
+  uploadFiles.array("files", 5),
   asyncHandler(async (req, res) => {
     let rawCategory = req.body?.category;
     let payload = req.body?.payload;
@@ -72,7 +72,7 @@ router.post(
 
     res.status(201).json({
       ok: true,
-      message: "Subscribed to AZ Chamber business updates.",
+      message: "Subscribed to AZCHAM business updates.",
     });
   })
 );

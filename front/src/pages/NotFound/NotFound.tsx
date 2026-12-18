@@ -7,7 +7,7 @@ import "./NotFound.css";
 const SUGGEST: RouteKey[] = ["membership", "services", "invest", "doing", "contact"];
 
 export default function NotFound() {
-  useEffect(() => { document.title = "Page not found — AZ Chamber"; }, []);
+  useEffect(() => { document.title = "Page not found | AZCHAM"; }, []);
   return (
     <section className="not-found">
       <div className="wrap">

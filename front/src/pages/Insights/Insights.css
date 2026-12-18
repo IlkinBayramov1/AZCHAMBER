@@ -1,4 +1,52 @@
-/* News & Insights page (/insights).
-   Page-specific styles only. Site colours are set in src/styles/theme.css. */
-.page--insights { --page-accent: var(--color-secondary); }
-.page--insights .fitem { border-left-color: var(--color-primary); }
+/* News & Insights (/insights): search, type filter and a grid of articles (image, date, title).
+   The search bar and spacing are shared with the All Members page (pages/Members/Members.css). */
+.news-grid {
+  display: grid;
+  gap: var(--space-7) var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 640px) { .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .news-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.news-card { animation: logo-in 0.4s ease both; animation-delay: calc(var(--i, 0) * 40ms); }
+.news-card a {
+  display: grid;
+  gap: var(--space-2);
+  color: inherit;
+  text-decoration: none;
+}
+.news-card__media {
+  display: block;
+  margin-bottom: var(--space-3);
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--mist);
+  aspect-ratio: 16 / 10;
+}
+.news-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+.news-card a:hover .news-card__media img { transform: scale(1.04); }
+.news-card time {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--slate);
+}
+.news-card h2,
+.news-card h3 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--navy-900);
+  text-wrap: pretty;
+}
+.news-card a:hover h2,
+.news-card a:hover h3 { color: var(--blue-700); text-decoration: underline; text-underline-offset: 3px; }
+.news-card a:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: var(--radius); }

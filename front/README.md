@@ -1,4 +1,4 @@
-# AZ Chamber — Website (static front-end)
+# AZCHAM — Website (static front-end)
 
 React + TypeScript + Vite. Every page has its own URL, its own `.tsx` file and its own `.css` file.
 No backend yet: forms show a "preview only" message.

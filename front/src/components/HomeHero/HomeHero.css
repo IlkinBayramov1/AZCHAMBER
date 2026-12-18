@@ -1,34 +1,239 @@
-/* Home hero, pilot notice and quick-access service tiles */
-.home-hero { position: relative; overflow: hidden; background: var(--color-primary-dark); }
-.home-hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.home-hero__inner { position: relative; padding-top: 56px; padding-bottom: 56px; }
-.home-hero__panel { max-width: 680px; padding: 36px 32px; background: color-mix(in srgb, var(--color-primary) 94%, transparent); border-top: 6px solid var(--color-accent); color: var(--color-on-primary-muted); }
-.home-hero h1 { margin-top: 12px; font-size: 34px; line-height: 1.15; color: var(--color-on-primary); }
-.home-hero__intro { margin-top: 16px; font-size: 18px; }
-.home-search { margin-top: 28px; }
-.home-search label { display: block; margin-bottom: 8px; font-weight: 700; color: var(--color-on-primary); }
-.home-search div { display: flex; flex-wrap: wrap; gap: 8px; }
-.home-search input { flex: 1 1 240px; height: 48px; padding: 0 14px; border: 2px solid var(--color-on-primary); border-radius: var(--radius); font: inherit; color: var(--color-text); background: var(--color-bg); }
-.home-hero__popular { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 18px; font-size: 14px; }
-.home-hero__popular span { color: var(--color-on-primary-muted); }
-.home-hero__popular a { color: var(--color-on-primary); text-underline-offset: 3px; }
-.home-hero__popular a:hover { color: var(--color-accent-light); }
-.home-hero__credit { position: absolute; right: 12px; bottom: 8px; font-size: 11px; color: var(--color-on-primary-muted); }
-@media (min-width: 768px) { .home-hero__inner { padding-top: 96px; padding-bottom: 96px; } .home-hero__panel { padding: 48px; } .home-hero h1 { font-size: 46px; } }
+/* =====================================================================
+   HOME HERO — Full-Bleed Atmospheric Masthead & Slide Controls
+   ===================================================================== */
 
-.pilot-notice { background: var(--color-info-bg); border-bottom: 1px solid var(--color-border); color: var(--color-info); }
-.pilot-notice__inner { display: flex; gap: 12px; align-items: flex-start; padding-top: 14px; padding-bottom: 14px; font-size: 15px; }
-.pilot-notice .icon { margin-top: 2px; }
+.hero-full {
+  position: relative;
+  min-height: 600px;
+  height: 84vh;
+  max-height: 820px;
+  display: flex;
+  align-items: center;
+  background: var(--color-primary-dark);
+  color: var(--color-on-primary);
+  overflow: hidden;
+}
 
-.quick { padding: 56px 0; background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
-.quick__title { font-size: 28px; }
-.quick__grid { display: grid; gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; }
-.quick__tile { display: flex; align-items: center; gap: 16px; height: 100%; padding: 20px; background: var(--color-bg); border: 1px solid var(--color-border); border-left: 4px solid var(--color-primary); text-decoration: none; color: var(--color-text); transition: border-color var(--transition), box-shadow var(--transition); }
-.quick__tile:hover { border-left-color: var(--color-accent); box-shadow: var(--shadow); }
-.quick__icon { display: grid; place-items: center; flex: none; width: 46px; height: 46px; background: var(--color-secondary-light); color: var(--color-secondary); }
-.quick__text strong { display: block; color: var(--color-secondary); font-size: 17px; text-decoration: underline; text-underline-offset: 3px; }
-.quick__text span { display: block; margin-top: 2px; font-size: 14px; color: var(--color-text-muted); }
-.quick__arrow { margin-left: auto; color: var(--color-text-subtle); }
-.quick__tile:hover .quick__arrow { color: var(--color-accent); }
-@media (min-width: 640px) { .quick__grid { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1100px) { .quick__grid { grid-template-columns: repeat(4, 1fr); } }
+.hero-full__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+
+.hero-full__bg.is-active {
+  opacity: 1;
+}
+
+.hero-full__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(9, 22, 40, 0.82) 0%,
+    rgba(9, 22, 40, 0.48) 52%,
+    rgba(9, 22, 40, 0.22) 100%
+  );
+}
+
+.hero-full__inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding-top: 96px;
+  padding-bottom: 48px;
+}
+
+.hero-full__content {
+  max-width: 640px;
+}
+
+.hero-full__kicker {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-accent-light);
+}
+
+.hero-full h1 {
+  margin-top: 12px;
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: var(--color-on-primary);
+}
+
+.hero-full__sub {
+  margin-top: 18px;
+  max-width: 540px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.hero-full__action {
+  margin-top: 32px;
+}
+
+.hero-full__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 220px;
+  height: 52px;
+  padding: 0 32px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-on-primary);
+  text-decoration: none;
+  box-shadow: var(--shadow);
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.hero-full__btn:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-primary-dark);
+}
+
+/* Bottom Slide Dots */
+.hero-full__dots {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hero-full__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  transition: background-color var(--transition), transform var(--transition);
+}
+
+.hero-full__dot:hover {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.hero-full__dot.is-active {
+  background: var(--color-on-primary);
+  transform: scale(1.2);
+}
+
+@media (min-width: 960px) {
+  .hero-full h1 {
+    font-size: 48px;
+  }
+}
+
+/* =====================================================================
+   QUICK DIRECTORY — Clean 8-Item Grid Below Hero
+   ===================================================================== */
+
+.quick-dir {
+  padding: 56px 0 64px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.quick-dir__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.quick-dir__head h2 {
+  font-size: 24px;
+  line-height: 1.25;
+}
+
+.quick-dir__head .link-arrow {
+  margin-top: 0;
+}
+
+.quick-dir__grid {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quick-dir__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  height: 100%;
+  padding: 20px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--color-text);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.quick-dir__item:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.quick-dir__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.quick-dir__item:hover .quick-dir__icon {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.quick-dir__text h3 {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-primary);
+}
+
+.quick-dir__text p {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 640px) {
+  .quick-dir__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1120px) {
+  .quick-dir__grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

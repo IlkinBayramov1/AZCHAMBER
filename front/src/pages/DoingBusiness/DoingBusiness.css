@@ -1,5 +1,2 @@
 /* Doing Business page (/doing-business).
-   Page-specific styles only. Site colours are set in src/styles/theme.css. */
-.page--doing-business { --page-accent: var(--color-primary-light); }
-/* Long guide: slightly tighter section spacing */
-.page--doing-business .section--contained { padding-top: 32px; padding-bottom: 32px; }
+   Page-specific styles only. Shared section styles live in components/Blocks/Blocks.css. */

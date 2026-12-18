@@ -1,6 +1,6 @@
-# AZ Chamber — Backend
+# AZCHAM — Backend
 
-Backend API service for AZ Chamber (`../front`).
+Backend API service for AZCHAM (`../front`).
 
 ## Structure
 

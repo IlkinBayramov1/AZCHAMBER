@@ -7,7 +7,7 @@ export default function EventsPage() {
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("Forums");
   const [summary, setSummary] = useState("");
-  const [location, setLocation] = useState("Baku");
+  const [location, setLocation] = useState("Budapest");
   const [error, setError] = useState("");
 
   useEffect(() => {

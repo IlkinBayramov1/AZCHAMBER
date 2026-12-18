@@ -22,7 +22,7 @@ const storage = multer.diskStorage({
 
 export const uploadFiles = multer({
   storage,
-  limits: { fileSize: 5 * 1024 * 1024, files: 3 },
+  limits: { fileSize: 5 * 1024 * 1024, files: 5 },
   fileFilter: (_req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
     if (!ALLOWED_EXT.has(ext) || !ALLOWED_MIME.has(file.mimetype)) {

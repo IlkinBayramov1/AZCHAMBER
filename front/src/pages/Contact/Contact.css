@@ -1,4 +1,93 @@
-/* Contact page (/contact).
-   Page-specific styles only. Site colours are set in src/styles/theme.css. */
-.page--contact { --page-accent: var(--color-accent); }
-.page--contact .form { border-top-color: var(--color-accent); }
+/* Contact page (/contact): contact details beside the form. */
+.contact {
+  display: grid;
+  gap: var(--space-8);
+  padding-block: var(--space-9) var(--space-10);
+}
+@media (min-width: 1000px) {
+  .contact { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-10); align-items: start; }
+}
+
+.contact h1 {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 1.8rem + 1.6vw, 3rem);
+  line-height: 1.1;
+  color: var(--navy-900);
+}
+.contact h1::before {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 3px;
+  margin-bottom: var(--space-5);
+  background: var(--brass-500);
+}
+.contact__lead {
+  max-width: 46ch;
+  margin: 0 0 var(--space-7);
+  font-size: var(--text-md);
+  line-height: 1.65;
+  color: var(--slate);
+}
+
+.contact__details { margin: 0; }
+.contact__details > div {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--line);
+}
+.contact__details > div:last-child { border-bottom: 1px solid var(--line); }
+@media (min-width: 640px) {
+  .contact__details > div { grid-template-columns: 190px 1fr; align-items: center; gap: var(--space-4); }
+}
+.contact__details dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--navy-900);
+}
+.contact__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--navy-050);
+  color: var(--navy-800);
+}
+.contact__details dd { margin: 0; color: var(--ink); }
+.contact__details dd a { font-weight: 600; }
+
+.contact__form { scroll-margin-top: calc(var(--header-offset, 0px) + var(--space-5)); }
+.contact__form .form { padding: var(--space-7); }
+@media (max-width: 639px) {
+  .contact__form .form { padding: var(--space-5); }
+}
+
+/* ---------- Map ---------- */
+.contact__map { margin: var(--space-7) 0 0; }
+.contact__map iframe {
+  display: block;
+  width: 100%;
+  height: 320px;
+  border: 1px solid var(--line);
+  border-bottom: 4px solid var(--brass-500);
+  border-radius: var(--radius);
+  background: var(--mist);
+}
+.contact__map figcaption { margin-top: var(--space-3); }
+.contact__map a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+@media (max-width: 639px) {
+  .contact__map iframe { height: 260px; }
+}

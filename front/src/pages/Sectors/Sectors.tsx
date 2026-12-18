@@ -1,55 +1,51 @@
 import PageLayout from "../../layouts/PageLayout/PageLayout";
-import { s } from "../../utils";
 import type { Block } from "../../types";
 import "./Sectors.css";
 
 const blocks: Block[] = [
-  { t: "intro", eyebrow: "Sectors", h: "Azerbaijan's economy, sector by sector",
-    lead: "Sector profiles bring together everything a company needs to assess an industry: context, opportunities, companies, events and the relevant industry committee.",
-    p: ["Each sector page combines an overview, the sector's importance for Azerbaijan, market statistics with sources, key companies, investment and trade opportunities, resources, events and reports.", "Select a sector below to see a summary."],
-    facts: [["Sector profiles", "14"], ["Committees", "12 proposed"], ["Statistics", "Sourced and dated"]] },
+  { t: "intro", h: "Sectors where Hungary and Azerbaijan do business",
+    lead: "Sector profiles describe the industries where Hungarian and Azerbaijani companies already work together or could do so, and what AZCHAM can do for companies in each.",
+    p: ["Each sector page will cover the sector in both countries, the main opportunities for companies on either side, sourced market data, member companies, events and the relevant industry committee.", "Select a sector below to see a short summary."] },
 
-  { t: "explorer", tone: "grey", eyebrow: "Profiles", h: "Sector profiles",
+  { t: "explorer", tone: "grey", h: "Sector profiles",
     items: [
-      { label: "Energy", img: "wind", title: "Energy", text: "Oil and gas have long been the backbone of Azerbaijan's economy, supported by international partnerships and export pipelines.", points: ["Upstream services and supply chain", "Midstream and export infrastructure", "Energy services", "Local content opportunities"] },
-      { label: "Renewable Energy", img: "wind", title: "Renewable Energy", text: "Solar and wind generation are expanding, with international developers active and offshore wind potential in the Caspian.", points: ["Utility-scale solar and wind", "Green energy zones", "Energy efficiency", "Grid and storage"] },
-      { label: "Agriculture", img: "agriculture", title: "Agriculture", text: "Diverse climate zones support fruit, nuts, vegetables, tea, grain and livestock.", points: ["Hazelnuts and fruit", "Greenhouses", "Agri-technology", "Irrigation"] },
-      { label: "Food & Beverage", img: "agriculture", title: "Food & Beverage", text: "Processing of fruit, juices, dairy, wine, tea and confectionery for local and export markets.", points: ["Juice and fruit processing", "Wine and beverages", "Packaging", "Export to regional markets"] },
-      { label: "Tourism", img: "waterfront", title: "Tourism", text: "Business tourism in Baku and leisure tourism in the mountains, coast and historic towns.", points: ["Hotels and resorts", "MICE and events", "Mountain tourism", "Cultural tourism"] },
-      { label: "Logistics", img: "containers", title: "Logistics", text: "Ports, rail, corridors and logistics centres underpin Azerbaijan's transit role.", points: ["Freight forwarding", "Warehousing", "Port services", "Multimodal transport"] },
-      { label: "Technology", img: "office", title: "Technology", text: "ICT services, digital government, fintech and a growing startup community.", points: ["Software and IT services", "Fintech", "Cybersecurity", "Digital transformation"] },
-      { label: "Manufacturing", img: "factory", title: "Manufacturing", text: "Industrial parks support chemicals, construction materials, textiles, pharmaceuticals and more.", points: ["Chemicals", "Construction materials", "Textiles", "Pharmaceuticals"] },
-      { label: "Construction & Real Estate", img: "industry", title: "Construction & Real Estate", text: "Infrastructure programmes and urban development create demand for construction services and materials.", points: ["Infrastructure", "Commercial property", "Building materials", "Engineering"] },
-      { label: "Healthcare", img: "office", title: "Healthcare", text: "Private clinics, diagnostics, medical equipment and pharmaceutical distribution.", points: ["Clinics and diagnostics", "Medical devices", "Pharma distribution", "Health IT"] },
-      { label: "Education", img: "conference", title: "Education", text: "Private education, vocational training and international academic partnerships.", points: ["Private schools", "Vocational training", "University partnerships", "EdTech"] },
-      { label: "Finance & Banking", img: "boulevard", title: "Finance & Banking", text: "Banking, insurance, leasing and capital market services.", points: ["Banking services", "Insurance", "Leasing", "Payments"] },
-      { label: "Retail & FMCG", img: "boulevard", title: "Retail & FMCG", text: "Consumer goods distribution and modern retail in Baku and regional cities.", points: ["Distribution", "Modern retail", "E-commerce", "Private label"] },
-      { label: "Telecommunications", img: "office", title: "Telecommunications", text: "Mobile, broadband and digital infrastructure, including regional connectivity projects.", points: ["Mobile and broadband", "Data infrastructure", "Digital connectivity", "Enterprise services"] },
+      { label: "Energy & Renewables", img: "wind", title: "Energy and renewables", text: "Azerbaijan is developing solar and wind power. In 2022 Azerbaijan, Georgia, Romania and Hungary signed an agreement on a planned Black Sea submarine electricity cable to carry green power towards Europe.", points: ["Solar and wind projects", "Grid and transmission", "Energy efficiency", "Engineering and equipment supply"] },
+      { label: "Oil & Gas Services", img: "industry", title: "Oil and gas services", text: "Hungary's MOL Group holds stakes in Azerbaijan's Azeri–Chirag–Gunashli field and the Baku–Tbilisi–Ceyhan pipeline. Service and supply companies from both countries work in the sector.", points: ["Oilfield services", "Equipment and spare parts", "Pipeline and midstream services", "Health, safety and environment"] },
+      { label: "Agriculture", img: "agriculture", title: "Agriculture", text: "Azerbaijan grows fruit, hazelnuts, vegetables, tea and grain. Hungarian companies supply seeds, machinery and farming know-how.", points: ["Seeds and plant breeding", "Agricultural machinery", "Greenhouses", "Livestock and veterinary products"] },
+      { label: "Food Processing", img: "agriculture", title: "Food processing", text: "Processing of fruit, juice, dairy, meat and wine for the home market and for export, including to the EU.", points: ["Processing equipment", "Packaging", "Food safety and EU standards", "Export to Hungary and the EU"] },
+      { label: "Water Management", img: "waterfront", title: "Water management", text: "Irrigation, drinking water and wastewater treatment are areas where Hungarian engineering firms offer services and Azerbaijan is investing.", points: ["Irrigation systems", "Water and wastewater treatment", "Flood protection", "Water technology equipment"] },
+      { label: "Pharmaceuticals & Healthcare", img: "office", title: "Pharmaceuticals and healthcare", text: "Hungary has an established pharmaceutical industry. Azerbaijan imports medicines, medical devices and hospital equipment.", points: ["Medicines and distribution", "Medical devices", "Clinics and diagnostics", "Registration of medicines"] },
+      { label: "ICT", img: "office", title: "ICT", text: "Software, IT services and digital government projects. Companies in both countries look for development partners and resellers.", points: ["Software and IT services", "Fintech", "Cybersecurity", "Digital public services"] },
+      { label: "Logistics & Transport", img: "containers", title: "Logistics and transport", text: "Goods between the two countries move along the Middle Corridor, across the Black Sea or overland via Türkiye, and by air on the direct Budapest–Baku flights.", points: ["Freight forwarding", "Rail and road transport", "Port services", "Warehousing"] },
+      { label: "Construction & Engineering", img: "factory", title: "Construction and engineering", text: "Infrastructure and building projects in Azerbaijan create demand for design, engineering, building materials and construction services.", points: ["Infrastructure", "Design and engineering", "Building materials", "Project management"] },
+      { label: "Education", img: "conference", title: "Education", text: "Azerbaijani students study at Hungarian universities, including on Stipendium Hungaricum scholarships. Universities in both countries cooperate on programmes and research.", points: ["University partnerships", "Student recruitment", "Vocational training", "Language courses"] },
+      { label: "Tourism", img: "boulevard", title: "Tourism", text: "Direct flights between Budapest and Baku support business and leisure travel in both directions.", points: ["Business travel and events", "Tour operators", "Hotels", "Health and spa tourism"] },
+      { label: "Manufacturing & Machinery", img: "factory", title: "Manufacturing and machinery", text: "Hungarian manufacturers supply machinery and components. Azerbaijan's industrial parks offer sites for production and assembly.", points: ["Industrial machinery", "Components and parts", "Contract manufacturing", "Industrial parks"] },
     ] },
 
-  { t: "marquee", items: s("Energy|Renewables|Agriculture|Food & Beverage|Tourism|Logistics|Technology|Manufacturing|Construction|Healthcare|Education|Finance|Retail|Telecommunications") },
 
-  { t: "cards", eyebrow: "Sector pages", h: "What every sector page includes", cols: 4,
+  { t: "cards", h: "What every sector page includes", d: "Sector pages are being prepared. Each one will follow the same structure.", cols: 4,
     items: [
-      { icon: "doc", title: "Overview & importance", text: "Sector overview and its importance for Azerbaijan." },
-      { icon: "chart", title: "Market statistics", text: "Key figures with source, period and update date." },
-      { icon: "building", title: "Key companies", text: "Leading and member companies in the sector." },
-      { icon: "spark", title: "Opportunities", text: "Investment and trade opportunities." },
-      { icon: "book", title: "Resources & reports", text: "Government and industry resources and related reports." },
-      { icon: "calendar", title: "Events", text: "Relevant upcoming events." },
-      { icon: "users", title: "Industry committee", text: "The committee working on the sector." },
-      { icon: "mail", title: "Sector contact", text: "A sector representative at AZ Chamber." },
+      { icon: "doc", title: "Overview", text: "The sector in Hungary and in Azerbaijan, and how the two connect." },
+      { icon: "chart", title: "Market data", text: "Figures from official sources, with source, period and update date." },
+      { icon: "building", title: "Member companies", text: "AZCHAM members active in the sector." },
+      { icon: "spark", title: "Opportunities", text: "Trade and investment opportunities in either direction." },
+      { icon: "book", title: "Resources & reports", text: "Official and industry sources in both countries, and our own briefings." },
+      { icon: "calendar", title: "Events", text: "Upcoming events in Budapest, Baku and online." },
+      { icon: "users", title: "Industry committee", text: "The member committee for the sector, once formed." },
+      { icon: "mail", title: "Sector contact", text: "The person at AZCHAM who handles the sector." },
     ] },
 
-  { t: "accordion", tone: "ivory", eyebrow: "FAQ", h: "Sector questions",
+
+  { t: "accordion", tone: "grey", h: "Sector questions",
     items: [
-      ["Where do sector statistics come from?", "From official sources such as the State Statistical Committee and relevant ministries, always with source and date."],
-      ["Can my company be listed as a key company?", "Member companies can appear in sector pages; listing criteria will be published."],
-      ["Can I join a sector committee?", "Yes, members can join committees according to their membership category."],
+      ["Where does sector data come from?", "From official sources such as the Hungarian Central Statistical Office and the State Statistics Committee of Azerbaijan, always with source and date."],
+      ["Can my company be listed on a sector page?", "Member companies can appear on sector pages. Listing criteria will be published."],
+      ["Can I join a sector committee?", "Yes. Members will be able to join committees once they are formed, according to their membership category."],
     ] },
 ];
 
 export default function Sectors() {
   return <PageLayout className="page--sectors" nav="Sectors" title="Sectors" eyebrow="Economy" img="wind"
-    intro="Profiles of Azerbaijan's key economic sectors, with opportunities, companies and committees." blocks={blocks} />;
+    intro="Profiles of the sectors where Hungarian and Azerbaijani companies trade and invest." blocks={blocks} />;
 }

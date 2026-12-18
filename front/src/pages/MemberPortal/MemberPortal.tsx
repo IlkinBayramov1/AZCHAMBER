@@ -1,50 +1,119 @@
-import { Navigate } from "react-router-dom";
-import PageLayout from "../../layouts/PageLayout/PageLayout";
+import { useId, useState } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../../app/providers";
-import { s } from "../../utils";
-import type { Block } from "../../types";
+import { href } from "../../app/routes";
+import { IMG } from "../../data/images";
+import Icon from "../../components/ui/Icon";
+import PageMeta from "../../components/ui/PageMeta";
 import "./MemberPortal.css";
 
-const blocks: Block[] = [
-  { t: "form", eyebrow: "Sign in", h: "Member login", d: "Sign-in becomes available in the Member Platform phase.",
-    fields: s("Email|Password"), cta: "Sign in",
-    aside: { title: "Not a member yet?", points: ["Apply online in minutes", "Verification of every member", "Access to directory and introductions", "Priority event access"] } },
-
-  { t: "cards", tone: "grey", eyebrow: "Inside the portal", h: "What members manage", cols: 4,
-    items: [
-      { icon: "chart", title: "Dashboard", text: "Membership status and expiry, upcoming events, announcements, pending requests and recommended opportunities." },
-      { icon: "building", title: "Company profile", text: "Logo, description, industry, products, services, address, contacts, social links and documents." },
-      { icon: "network", title: "Business network", text: "Member directory, company search, connection and introduction requests, contacts." },
-      { icon: "briefcase", title: "My services", text: "Service requests, status, assigned representative, communication history and documents." },
-      { icon: "calendar", title: "My events", text: "Upcoming events, registrations, invitations, attendance history and materials." },
-      { icon: "spark", title: "Member benefits", text: "Discounts, partner offers, exclusive opportunities and member-only resources." },
-      { icon: "doc", title: "Billing & membership", text: "Plan, payment history, invoices, renewal, upgrades and billing details." },
-      { icon: "shield", title: "Account settings", text: "Personal information, password, notifications, privacy and company users." },
-    ] },
-
-  { t: "process", eyebrow: "Onboarding", h: "Your first weeks as a member",
-    items: [
-      { title: "Activation", text: "You receive login details once your membership is activated." },
-      { title: "Complete profile", text: "Add your logo, description, products and services so others can find you." },
-      { title: "Welcome call", text: "A member of our team learns about your goals and plans first introductions." },
-      { title: "First introductions", text: "We share recommended companies and arrange introductions." },
-      { title: "Events", text: "You receive invitations to upcoming events matched to your interests." },
-    ] },
-
-  { t: "columns", tone: "navy", eyebrow: "Privacy", h: "Your data, your control",
-    items: [
-      { title: "Permission-based", text: "Personal contact details are visible only with your permission." },
-      { title: "Company users", text: "Add colleagues and control what each user can do." },
-      { title: "Notifications", text: "Choose which updates you receive and how." },
-      { title: "Secure access", text: "Secure authentication protects your account." },
-    ] },
-];
-
+/** Member login (/member-portal): a centred form on a faint photo, without the site header and footer.
+    Signed-in users go straight to their portal. */
 export default function MemberPortal() {
-  const { user } = useAuth();
-  if (user) {
-    return <Navigate to={user.role === "MEMBER" ? "/portal" : "/admin"} replace />;
-  }
-  return <PageLayout className="page--member-portal" nav="Member Portal" title="Member Portal" eyebrow="For members" img="office"
-    intro="The secure area for approved members to manage their profile, network, services, events and billing." blocks={blocks} />;
+  const { user, login } = useAuth();
+  const navigate = useNavigate();
+  const uid = useId();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  if (user) return <Navigate to={user.role === "MEMBER" ? "/portal" : "/admin"} replace />;
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setBusy(true);
+    try {
+      const u = await login(email.trim(), password);
+      navigate(u.role === "ADMIN" || u.role === "COUNTRY_ADMIN" ? "/admin" : "/portal", { replace: true });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "";
+      // Server or connection problems get a plain message instead of a status code
+      setError(
+        !msg || /request failed|fetch|network|5\d\d/i.test(msg)
+          ? "Sign-in is not available right now. Please try again later."
+          : msg
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="auth" style={{ ["--auth-bg" as string]: `url(${IMG.hero2.src})` }}>
+      <PageMeta title="Member login" description="Sign in to the AZCHAM Member Portal." />
+
+      <main className="auth__card" id="main">
+        <Link to="/" className="auth__brand">
+          <img className="auth__logo" src="/brand/azcham-logo.png" alt="AZCHAM, The Azerbaijan Chamber of Commerce in Hungary, home" width="960" height="329" />
+        </Link>
+
+        <h1>Member login</h1>
+
+        <form className="auth__form" onSubmit={onSubmit}>
+          <div className="field">
+            <label htmlFor={`${uid}-email`} className="field__label">Email</label>
+            <input
+              id={`${uid}-email`}
+              type="email"
+              className="input"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+
+          <div className="field">
+            <div className="auth__label-row">
+              <label htmlFor={`${uid}-password`} className="field__label">Password</label>
+              <Link to={`${href("contact")}?inquiry-type=Membership#contact-form`} className="auth__forgot">
+                Forgot password?
+              </Link>
+            </div>
+            <span className="auth__password">
+              <input
+                id={`${uid}-password`}
+                type={show ? "text" : "password"}
+                className="input"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <button
+                type="button"
+                className="auth__toggle"
+                aria-label={show ? "Hide password" : "Show password"}
+                aria-pressed={show}
+                onClick={() => setShow((v) => !v)}
+              >
+                <Icon name={show ? "eyeOff" : "eye"} size={18} />
+              </button>
+            </span>
+          </div>
+
+          <div aria-live="polite">
+            {error && <p className="status status--err"><span>{error}</span></p>}
+          </div>
+
+          <button type="submit" className="btn btn--primary btn--block auth__submit" disabled={busy}>
+            {busy && <span className="spinner" aria-hidden="true" />}
+            {busy ? "Signing in" : "Sign in"}
+          </button>
+        </form>
+
+        <p className="auth__alt">
+          Not a member? <Link to={href("apply")}>Apply for membership</Link>
+        </p>
+      </main>
+
+      <Link to="/" className="auth__back">
+        <Icon name="prev" size={16} />
+        <span>Back to website</span>
+      </Link>
+    </div>
+  );
 }

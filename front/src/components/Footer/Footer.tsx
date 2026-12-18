@@ -1,82 +1,83 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ROUTES, FOOTER_NAV } from "../../app/routes";
-import { submitNewsletter } from "../../api/forms.api";
-import Icon from "../ui/Icon";
+import { ROUTES, FOOTER_NAV, href } from "../../app/routes";
+import { SITE } from "../../app/site";
 import "./Footer.css";
 
+// Legal documents open as PDFs in a new tab. The files in public/documents are templates until the final texts are ready.
 const LEGAL: [string, string][] = [
-  ["Privacy Policy", "/contact"],
-  ["Terms of Use", "/about"],
-  ["Membership Terms", "/membership"],
-  ["Cookie Settings", "/contact"],
-  ["Accessibility", "/contact"],
-];
-const SOCIAL: [string, string][] = [
-  ["LinkedIn", "https://www.linkedin.com"],
-  ["Facebook", "https://www.facebook.com"],
-  ["Instagram", "https://www.instagram.com"],
-  ["YouTube", "https://www.youtube.com"],
+  ["Privacy policy", "/documents/privacy-policy.pdf"],
+  ["Terms of use", "/documents/terms-of-use.pdf"],
+  ["Membership terms", "/documents/membership-terms.pdf"],
+  ["Accessibility", "/documents/accessibility-statement.pdf"],
 ];
 
 export default function Footer() {
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  const onSubscribe = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = email.trim();
-    if (!trimmed) {
-      setStatus({ ok: false, text: "Please enter an email address." });
-      return;
-    }
-    setBusy(true);
-    setStatus(null);
-    try {
-      const res = await submitNewsletter(trimmed);
-      setStatus({ ok: true, text: res.message || "Subscribed." });
-      setEmail("");
-    } catch (err) {
-      setStatus({ ok: false, text: err instanceof Error ? err.message : "Could not subscribe right now." });
-    } finally {
-      setBusy(false);
-    }
-  };
+  const social = SITE.social.filter((s) => s.url);
 
   return (
     <footer className="site-footer">
       <div className="wrap site-footer__top">
-        <div className="site-footer__brand">
-          <p className="site-footer__name"><span className="brand__mark" aria-hidden><span>AZ</span></span> AZ Chamber</p>
-          <p>An independent business association, business services provider and international B2B network. Pilot market: Azerbaijan.</p>
-          <form className="site-footer__news" onSubmit={onSubscribe}>
-            <label htmlFor="footer-news">Subscribe to business updates</label>
-            <div>
-              <input id="footer-news" type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="Email address" />
-              <button type="submit" disabled={busy} aria-label="Subscribe"><Icon name="arrow" size={18} /></button>
-            </div>
-            {status && <p role="status" style={{ fontSize: "0.85rem", marginTop: "0.4rem", color: status.ok ? "#a8e6cf" : "#ffb3b3" }}>{status.text}</p>}
-          </form>
+        <div className="site-footer__about">
+          <Link to="/" className="site-footer__brand">
+            <img className="site-footer__logo" src="/brand/azcham-logo-light.png" alt="AZCHAM, The Azerbaijan Chamber of Commerce in Hungary, home" width="960" height="329" loading="lazy" />
+          </Link>
+          <p className="site-footer__desc">
+            An independent business association based in Budapest. We help Hungarian and Azerbaijani companies find
+            partners, customers and investors in each other's markets.
+          </p>
+          <Link to={href("contact")} className="site-footer__contact">
+            Contact us
+          </Link>
         </div>
+
         {FOOTER_NAV.map(([title, keys]) => (
-          <nav key={title} aria-label={title}>
+          <nav key={title} aria-label={title} className="site-footer__col">
             <h2>{title}</h2>
-            <ul>{keys.map(k => <li key={k}><Link to={ROUTES[k].path}>{ROUTES[k].label}</Link></li>)}</ul>
+            <ul>
+              {keys.map((k) => (
+                <li key={k}>
+                  <Link to={ROUTES[k].path}>{ROUTES[k].label}</Link>
+                </li>
+              ))}
+            </ul>
           </nav>
         ))}
       </div>
-      <div className="site-footer__notice">
-        <div className="wrap">
-          AZ Chamber is an independent business association. It is not a government body and is not affiliated with the
-          Chamber of Commerce and Industry of the Republic of Azerbaijan or any state institution.
-        </div>
+
+      <div className="wrap">
+        <p className="site-footer__notice">
+          AZCHAM is an independent, non-profit business association registered in Hungary. It is not a government
+          body and is not affiliated with the Hungarian Chamber of Commerce and Industry (MKIK), the Azerbaijan Chamber
+          of Commerce and Industry, the embassies of either country, or any state institution of Hungary or Azerbaijan.
+        </p>
       </div>
+
       <div className="site-footer__bottom">
-        <div className="wrap">
-          <span>© {new Date().getFullYear()} AZ Chamber. All rights reserved.</span>
-          <span className="site-footer__links">{LEGAL.map(([label, to]) => <Link key={label} to={to}>{label}</Link>)}</span>
-          <span className="site-footer__links">{SOCIAL.map(([label, url]) => <a key={label} href={url} target="_blank" rel="noreferrer">{label}</a>)}</span>
+        <div className="wrap site-footer__bottom-inner">
+          <ul className="site-footer__links" aria-label="Legal">
+            {LEGAL.map(([label, file]) => (
+              <li key={label}>
+                <a href={file} target="_blank" rel="noopener">
+                  {label}
+                  <span className="site-footer__pdf" aria-hidden="true">PDF</span>
+                  <span className="visually-hidden"> (PDF, opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          {social.length > 0 && (
+            <ul className="site-footer__links" aria-label="Social media">
+              {social.map((s) => (
+                <li key={s.label}>
+                  <a href={s.url} target="_blank" rel="noopener noreferrer">
+                    {s.label}
+                    <span className="visually-hidden"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="site-footer__copy">© {new Date().getFullYear()} AZCHAM</p>
         </div>
       </div>
     </footer>

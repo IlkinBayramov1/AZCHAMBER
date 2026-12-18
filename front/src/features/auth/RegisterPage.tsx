@@ -35,7 +35,7 @@ export default function RegisterPage() {
   return (
     <div className="auth-shell">
       <div className="auth-card">
-        <p className="eyebrow">AZ Chamber · Membership</p>
+        <p className="eyebrow">AZCHAM · Membership</p>
         <h1>Create Member Account</h1>
         <p className="auth-card__sub">Register your company account to access the Member Portal.</p>
         <form onSubmit={onSubmit} className="dash-form">

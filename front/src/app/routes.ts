@@ -1,25 +1,27 @@
 /** Every page, its URL and its menu label. Change a URL here and all links update. */
 export const ROUTES = {
   home: { path: "/", label: "Home" },
-  about: { path: "/about", label: "About Us" },
+  about: { path: "/about", label: "About us" },
   membership: { path: "/membership", label: "Membership" },
+  apply: { path: "/apply", label: "Apply for membership" },
+  members: { path: "/members", label: "All members" },
   services: { path: "/services", label: "Services" },
-  trade: { path: "/business-trade", label: "Business & Trade" },
-  invest: { path: "/invest", label: "Invest in Azerbaijan" },
-  doing: { path: "/doing-business", label: "Doing Business" },
+  trade: { path: "/business-trade", label: "Business & trade" },
+  invest: { path: "/invest", label: "Investment" },
+  doing: { path: "/doing-business", label: "Doing business" },
   events: { path: "/events", label: "Events" },
-  insights: { path: "/insights", label: "News & Insights" },
+  insights: { path: "/insights", label: "News & insights" },
   partners: { path: "/partnerships", label: "Partnerships" },
   sectors: { path: "/sectors", label: "Sectors" },
   resources: { path: "/resources", label: "Resources" },
   contact: { path: "/contact", label: "Contact" },
-  portal: { path: "/member-portal", label: "Member Portal" },
-  network: { path: "/country-network", label: "Country Network" },
+  portal: { path: "/member-portal", label: "Member login" },
+  network: { path: "/country-network", label: "Our network" },
 } as const;
 
 export type RouteKey = keyof typeof ROUTES;
 
-/** Build a URL from a route key and optional section id, e.g. href("services", "request-a-service") */
+/** Build a URL from a route key and optional section id, e.g. href("services", "service-directory") */
 export const href = (key: string, anchor?: string) => {
   const path = key in ROUTES ? ROUTES[key as RouteKey].path : key;
   return anchor ? `${path}#${anchor}` : path;
@@ -29,37 +31,37 @@ export const MAIN_NAV: RouteKey[] = ["about", "membership", "services", "trade",
 
 /** Dropdown menus: [label, route key, section id, short description] */
 export const MEGA: Partial<Record<RouteKey, { intro: string; links: [string, string, string, string][] }>> = {
+  membership: {
+    intro: "Join a network of companies and professionals working between Hungary and Azerbaijan.",
+    links: [
+      ["All members", "members", "", "Browse the member directory"],
+      ["Membership categories", "membership", "membership-categories", "Five categories and what they include"],
+      ["How to apply", "membership", "how-to-apply", "Steps, documents and review"],
+      ["Apply for membership", "apply", "", "Submit your application online"],
+    ],
+  },
   services: {
-    intro: "Professional support for companies entering, growing in and trading with Azerbaijan.",
+    intro: "Practical help for Hungarian companies working in Azerbaijan and Azerbaijani companies entering Hungary.",
     links: [
       ["Service directory", "services", "service-directory", "All ten service categories"],
-      ["How a request works", "services", "how-a-service-request-works", "From request to delivery"],
-      ["Who delivers what", "services", "who-delivers-what", "AZ Chamber and licensed partners"],
-      ["Request a service", "services", "request-a-service", "Submit your request online"],
+      ["How a request works", "services", "how-a-service-request-works", "What happens after you ask"],
+      ["Who delivers what", "services", "who-delivers-what", "AZCHAM and vetted providers"],
+      ["Request a service", "/contact?inquiry-type=Business%20services", "contact-form", "Send your request through the Contact page"],
     ],
   },
   trade: {
-    intro: "Opportunities, partners and guidance for trade with and through Azerbaijan.",
+    intro: "Partners, procedures and routes for trade between Hungary and Azerbaijan.",
     links: [
-      ["Export and import guides", "trade", "export-and-import-guides", "Procedures, markets and logistics"],
-      ["Trade corridors", "trade", "azerbaijan-s-trade-corridors", "Middle Corridor and North–South"],
-      ["Opportunities board", "trade", "business-opportunities-board", "Verified trade needs"],
-      ["Made in Azerbaijan", "trade", "made-in-azerbaijan", "Showcasing local producers"],
-    ],
-  },
-  insights: {
-    intro: "News, analysis and research on business in Azerbaijan and the region.",
-    links: [
-      ["What we publish", "insights", "what-we-publish", "News, analysis, research, press"],
-      ["Research programme", "insights", "planned-research-programme", "Planned reports and surveys"],
-      ["Resource library", "resources", "", "Guides, templates and reports"],
-      ["Newsletter", "insights", "subscribe-to-the-newsletter", "Updates by email"],
+      ["Export guides", "trade", "export-guides", "Customs, documents and logistics"],
+      ["Transport routes", "trade", "transport-routes-between-hungary-and-azerbaijan", "Middle Corridor and Budapest–Baku routes"],
+      ["Opportunities board", "trade", "business-opportunities-board", "Trade requests from members"],
+      ["Producer profiles", "trade", "producer-profiles", "Producers from both countries"],
     ],
   },
 };
 
 export const FOOTER_NAV: [string, RouteKey[]][] = [
-  ["AZ Chamber", ["about", "membership", "portal", "contact"]],
+  ["AZCHAM", ["about", "membership", "members", "portal", "contact"]],
   ["Business", ["services", "trade", "invest", "doing"]],
   ["Knowledge", ["insights", "resources", "events", "sectors"]],
   ["International", ["partners", "network"]],

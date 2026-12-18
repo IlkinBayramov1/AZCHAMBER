@@ -1,82 +1,72 @@
 import PageLayout from "../../layouts/PageLayout/PageLayout";
 import { s } from "../../utils";
-import type { Block } from "../../types";
+import type { Block, Panel } from "../../types";
 import "./Services.css";
 
+/** Each service links to the Contact page with "Business services" already selected. */
+const withRequestLinks = (items: Panel[]): Panel[] =>
+  items.map((x) => ({ ...x, link: ["Request this service", "/contact?inquiry-type=Business%20services", "contact-form"] }));
+
 const blocks: Block[] = [
-  { t: "intro", eyebrow: "Our services", h: "Practical support from first question to signed partnership",
-    lead: "Our services are built for companies that need results: the right partner, reliable market information, a well-prepared market entry or a productive business visit.",
+  { t: "intro", h: "Practical help for business between Hungary and Azerbaijan",
+    lead: "Our services are for companies with a concrete task: finding a partner in the other country, getting reliable information before a decision, or preparing a business trip to Budapest or Baku.",
     p: [
-      "We combine our own team with a network of vetted professional partners. Where a service requires a licence — legal registration, customs clearance, certification or visas — it is delivered only by duly authorised firms. We coordinate, so you have one point of contact.",
-      "Each service follows a clear process: we understand your needs, provide a quotation, agree the scope and deliver, with follow-up after completion.",
-    ],
-    facts: [["Service categories", "10"], ["Delivery", "AZ Chamber team + licensed partners"], ["Pricing", "Quotation per request"], ["Member rates", "Available"]] },
-
-  { t: "explorer", tone: "grey", eyebrow: "Directory", h: "Service directory", d: "Select a service to see what is included.",
-    items: [
-      { label: "Business Consulting", img: "meeting", title: "Business Consulting", text: "Guidance on business development and market questions, from people who know the local business environment.", points: ["Business development consultation", "Market entry consultation", "Business strategy guidance", "Company expansion guidance", "Business model assessment", "Local business environment orientation", "Business partner identification"] },
-      { label: "Market Research & Intelligence", img: "office", title: "Market Research & Intelligence", text: "Research that supports decisions. Example: a Turkish company wants to sell in Azerbaijan — we research the market, competitors, potential distributors and entry options.", points: ["Market research", "Industry analysis", "Competitor analysis", "Market demand assessment", "Customer segment research", "Pricing research", "Country market reports", "Business opportunity reports"] },
-      { label: "Business Matching & Networking", img: "team", title: "Business Matching & Networking", text: "Not just contact details: we select suitable companies, confirm their interest and organise the meetings.", points: ["B2B matchmaking", "Business partner search", "Supplier identification", "Distributor search", "Buyer identification", "One-to-one business meetings", "Corporate networking"] },
-      { label: "Trade & Export Support", img: "port", title: "Trade & Export Support", text: "Support for companies that import or export, from readiness assessment to trade missions.", points: ["Export readiness assessment", "Export market research", "Import and export partner search", "Buyer and supplier matching", "Trade documentation guidance", "Customs procedure orientation", "Trade mission coordination"] },
-      { label: "Investment Facilitation", img: "skyline", title: "Investment Facilitation", text: "Support for companies and individuals investing in Azerbaijan.", points: ["Investment opportunity identification", "Investment project presentation", "Local partner identification", "Investor introductions", "Investment meetings", "Sector-specific information", "Site visit coordination", "Investment delegation support"] },
-      { label: "Business Setup & Market Entry", img: "boulevard", title: "Business Setup & Market Entry", text: "Orientation for foreign companies starting operations in Azerbaijan. AZ Chamber does not perform legal registration itself; we refer you to qualified legal, accounting and consulting partners.", points: ["Company establishment guidance", "Business registration information", "Legal and tax partner referrals", "Office and commercial property introductions", "Local supplier identification", "Market entry planning"] },
-      { label: "Events & Delegation Services", img: "conference", title: "Events & Delegation Services", text: "Organisation of business programmes for companies and delegations.", points: ["Business forums", "Trade delegations", "Investment conferences", "Company visits", "Private B2B meetings", "Roundtables", "Business tours"] },
-      { label: "Training & Education", img: "stage", title: "Training & Education", text: "Practical training for managers, exporters and entrepreneurs through the AZ Chamber Academy.", points: ["Business management workshops", "Export/import training", "International trade training", "Entrepreneurship programmes", "Leadership workshops", "Digital transformation", "Sustainability and ESG"] },
-      { label: "Business Promotion & Visibility", img: "office", title: "Business Promotion & Visibility", text: "Help companies reach buyers, partners and investors through AZ Chamber's channels.", points: ["Company promotion", "Member spotlight", "Product promotion", "Sponsored articles", "Newsletter advertising", "Exhibition opportunities", "Social media promotion"] },
-      { label: "Documentation & Trade Facilitation", img: "containers", title: "Documentation & Trade Facilitation", text: "Guidance on trade documents and coordination with authorised partners. Certificates such as Certificate of Origin are issued only where legally permitted, and this service will be activated accordingly.", points: ["Trade document guidance", "Certificate of Origin information and referral", "Commercial document review", "Translation coordination", "Notary and certification partner referrals", "Trade procedure guidance"] },
+      "A small team in Budapest does part of the work itself and refers the rest to service providers we have checked. Anything that needs a licence, such as company registration, legal advice, tax filing, customs clearance or certified translation, is done by authorised firms. We introduce you and stay in touch, so you have one contact at the chamber.",
+      "Every request follows the same steps. We ask what you need, send a written quotation, agree the scope with you, do the work and check in with you afterwards.",
     ] },
 
-  { t: "cards", eyebrow: "Who we serve", h: "Built for different needs", cols: 4,
+  { t: "explorer", tone: "grey", h: "Service directory", d: "Select a service to see what is included, then request it through the Contact page.",
+    items: withRequestLinks([
+      { label: "Market briefings", title: "Market briefings", text: "Short written or spoken briefings on Azerbaijan for Hungarian companies, and on Hungary and the EU market for Azerbaijani companies. We focus on the questions you need answered first.", points: ["Country briefing on Azerbaijan or Hungary", "Sector overview", "Main competitors and price levels", "Rules and permits to check before entry", "Business customs and meeting etiquette", "Sources for further reading"] },
+      { label: "Partner search & B2B introductions", title: "Partner search & B2B introductions", text: "We look for suitable companies in the other country, ask whether they are interested and set up meetings. You receive a shortlist, not a list of addresses.", points: ["Distributor and agent search", "Supplier search", "Buyer search", "Joint venture partner search", "Checking the counterpart's interest", "One-to-one meetings in person or online", "Introductions within the member network"] },
+      { label: "Trade missions & delegations", title: "Trade missions & delegations", text: "Group visits between Budapest and Baku for companies in one or more sectors, with a meetings programme prepared in advance.", points: ["Outgoing missions from Hungary to Azerbaijan", "Incoming delegations from Azerbaijan to Hungary", "Pre-arranged B2B meetings", "Company and site visits", "Briefing before departure", "Follow-up after the mission"] },
+      { label: "Event participation", title: "Event participation", text: "Help to take part in business forums, trade fairs and sector events in Hungary and Azerbaijan, including our own events in Budapest, some in Baku and some online.", points: ["Places at AZCHAM events", "Speaking and panel opportunities", "Trade fair participation in either country", "Meeting arrangements at fairs", "Event information for members"] },
+      { label: "Investment enquiries", title: "Investment enquiries", text: "First orientation for companies considering an investment in Hungary or Azerbaijan. Where official support is relevant, we refer you to HIPA in Hungary or AZPROMO in Azerbaijan.", points: ["Initial information on the investment climate", "Questions to clarify before a site visit", "Introductions to possible local partners", "Site visit programme", "Referral to official investment promotion bodies"] },
+      { label: "Company setup referrals", title: "Company setup referrals", text: "AZCHAM does not register companies. We explain the general steps in Hungary or Azerbaijan and refer you to lawyers and accountants who do the registration.", points: ["Overview of the registration steps", "Referral to registration lawyers", "Referral to accountants", "Information on Azerbaijan's ASAN service centres", "Office space contacts in Budapest or Baku"] },
+      { label: "Interpreter & translation referrals", title: "Interpreter & translation referrals", text: "We refer you to interpreters and translators working between Hungarian, Azerbaijani and English, for meetings, documents and visits.", points: ["Meeting and negotiation interpreters", "Document translation", "Certified translation through authorised providers", "Interpreters for missions and site visits"] },
+      { label: "Legal & tax adviser referrals", title: "Legal & tax adviser referrals", text: "We refer you to licensed lawyers, tax advisers and accountants in Hungary or Azerbaijan. They contract with you directly; AZCHAM does not give legal or tax advice.", points: ["Lawyers for contracts and disputes", "Tax advisers", "Accountants and payroll providers", "Notaries", "Advisers on employment and residence permits"] },
+      { label: "Invitation letters for business trips", title: "Invitation letters for business trips", text: "For an AZCHAM event or trade mission, we can issue an invitation letter confirming your participation. AZCHAM does not issue visas. Visa decisions are made only by the consular authorities of the country concerned.", points: ["Invitation letter for a chamber event", "Invitation letter for a trade mission", "Programme confirmation for the visit", "General information on where to apply for a visa"] },
+      { label: "Member promotion", title: "Member promotion", text: "Members can present their company, products and news to the chamber's audience in both countries.", points: ["Member profile in the directory", "Member news in the newsletter", "Member spotlight articles", "Presentation slots at events", "Posts on AZCHAM's social media", "Event sponsorship"] },
+    ]) },
+
+  { t: "feature", img: "ship", h: "How a service works in practice",
+    quote: "A Hungarian maker of food processing equipment wants to sell in Azerbaijan. Where should it start?",
+    text: "We would prepare a short market briefing, draw up a list of possible distributors and food producers, ask them whether they want to meet, arrange meetings in Baku and refer the company to an interpreter and a customs broker. This example is illustrative and does not describe a real client.",
+    points: ["Market briefing", "Distributor shortlist", "Prepared B2B meetings in Baku", "Interpreter and customs broker referrals", "Follow-up after the visit"] },
+
+  { t: "columns", h: "How a service request works", d: "Six steps from your first message to follow-up after delivery.", link: ["Request a service", "/contact?inquiry-type=Business%20services", "contact-form"],
     items: [
-      { icon: "briefcase", title: "Local companies", text: "Growing at home, preparing for export and finding partners abroad." },
-      { icon: "globe", title: "Foreign companies", text: "Entering Azerbaijan or using it as a regional base." },
-      { icon: "chart", title: "Investors", text: "Assessing sectors, projects and local partners." },
-      { icon: "building", title: "Institutions", text: "Running programmes, delegations and forums." },
+      { title: "Request", text: "Write to us through the Contact page with a few lines about your company and what you need." },
+      { title: "Needs assessment", text: "Someone from our Budapest office contacts you to clarify goals, scope and timing." },
+      { title: "Quotation", text: "You receive a written quotation with deliverables, timeline and cost." },
+      { title: "Agreement", text: "Once you accept, we confirm the scope and name the person responsible for your request." },
+      { title: "Delivery", text: "We do the work and keep you informed. Members will be able to follow progress in the portal." },
+      { title: "Follow-up", text: "Afterwards we go through the results with you and agree any next steps." },
     ] },
 
-  { t: "feature", img: "ship", eyebrow: "Illustrative example", h: "How a service works in practice",
-    quote: "A food producer from Türkiye wants to sell in Azerbaijan. Where should it start?",
-    text: "We would research the market and competitors, prepare a shortlist of potential distributors, check their interest, arrange meetings in Baku and refer the company to licensed partners for customs and certification questions. This example is illustrative and does not describe a real client.",
-    points: ["Market and competitor research", "Distributor shortlist", "Prepared B2B meetings", "Referrals for customs and certification", "Follow-up after the visit"] },
-
-  { t: "process", eyebrow: "How it works", h: "How a service request works",
-    items: [
-      { title: "Request", text: "Submit the Request a Service form describing your company and what you are looking for." },
-      { title: "Needs assessment", text: "A member of our team contacts you to clarify goals, scope and timeline." },
-      { title: "Quotation", text: "You receive a written quotation describing deliverables, timeline and cost." },
-      { title: "Agreement", text: "Once you accept, we confirm the scope and assign a responsible representative." },
-      { title: "Delivery", text: "We deliver the service and keep you informed. Members can track progress in the portal." },
-      { title: "Follow-up", text: "After completion we review results with you and agree next steps." },
-    ] },
-
-  { t: "table", tone: "ivory", eyebrow: "Delivery", h: "Who delivers what",
+  { t: "table", tone: "grey", h: "Who delivers what", d: "Services that need a licence are delivered only by authorised firms. We make the introduction and remain your contact at the chamber.",
     head: s("Service|Typical deliverable|Delivered by"),
     rows: [
-      s("Market research|Written report and briefing|AZ Chamber"), s("Business matching|Shortlist and organised meetings|AZ Chamber"),
-      s("Investment facilitation|Meetings programme and site visits|AZ Chamber"), s("Company registration|Registered entity|Licensed legal partner"),
-      s("Tax and accounting|Registration and reporting|Licensed accounting partner"), s("Customs clearance|Cleared goods|Licensed customs broker"),
-      s("Certification|Certificates|Authorised certification bodies"), s("Business visa support|Invitations and procedures|Authorised service providers"),
+      s("Market briefing|Written note or meeting|AZCHAM"), s("Partner search|Shortlist and arranged meetings|AZCHAM"),
+      s("Trade mission|Meetings programme and visits|AZCHAM"), s("Company registration|Registered company|Licensed lawyer in Hungary or Azerbaijan"),
+      s("Tax and accounting|Registration and reporting|Licensed accountant or tax adviser"), s("Customs clearance|Cleared goods|Licensed customs broker"),
+      s("Certified translation|Certified documents|Authorised translator"), s("Invitation letter|Letter for a chamber event or mission|AZCHAM (visas are issued only by consular authorities)"),
     ] },
 
-  { t: "list", eyebrow: "Every service page", h: "What each service page includes", items: s("About the service|Who it is for|Problem it solves|What is included|Process|Required information|Estimated timeline|Quotation|FAQ|Request this service") },
 
-  { t: "accordion", tone: "grey", eyebrow: "FAQ", h: "Service questions",
+  { t: "accordion", h: "Service questions",
     items: [
-      ["Do I need to be a member to use services?", "No. Services are open to members and non-members; members benefit from member rates and priority."],
-      ["How is pricing determined?", "Each request receives an individual quotation based on scope, complexity and timeline."],
-      ["Does AZ Chamber register companies?", "No. We provide guidance and refer you to licensed legal and accounting partners who carry out registration."],
-      ["Can you guarantee a partner or investor?", "No. We identify and introduce suitable counterparts; commercial outcomes depend on the parties."],
-      ["Is my information confidential?", "Yes. Information shared with us is handled confidentially and in line with our Privacy Policy."],
+      ["Do I need to be a member to use services?", "No. Services are open to members and non-members. Members pay member rates and their requests are handled first."],
+      ["How is pricing determined?", "Each request receives its own quotation based on scope, effort and timing. Fees are to be announced."],
+      ["Does AZCHAM register companies?", "No. We explain the general steps and refer you to licensed lawyers and accountants in Hungary or Azerbaijan who carry out the registration."],
+      ["Can AZCHAM get me a visa?", "No. We can issue an invitation letter for our own events and trade missions. The visa itself is decided by the consular authorities of the country you are travelling to."],
+      ["Can you guarantee a partner or investor?", "No. We find and introduce suitable companies. Whether a deal follows depends on the parties."],
+      ["Is my information confidential?", "Yes. We handle what you tell us confidentially and in line with our Privacy Policy."],
     ] },
 
-  { t: "form", eyebrow: "Get started", h: "Request a service",
-    fields: s("Full name|Company|Email|Phone|Country|Service category|Target market|Partner or market sought|Description"),
-    options: { "Service category": s("Business Consulting|Market Research & Intelligence|Business Matching & Networking|Trade & Export Support|Investment Facilitation|Business Setup & Market Entry|Events & Delegation Services|Training & Education|Business Promotion & Visibility|Documentation & Trade Facilitation") },
-    cta: "Request this service",
-    aside: { title: "What happens next", points: ["Your request reaches the right team", "We contact you to clarify needs", "You receive a quotation", "Work starts once you agree"] } },
 ];
 
 export default function Services() {
   return <PageLayout className="page--services" nav="Services" title="Services" eyebrow="Business services" img="meeting"
-    intro="Professional support for companies entering, growing in and trading with Azerbaijan." blocks={blocks} />;
+    intro="Practical support for Hungarian companies working with Azerbaijan, and Azerbaijani companies working with Hungary." blocks={blocks} />;
 }

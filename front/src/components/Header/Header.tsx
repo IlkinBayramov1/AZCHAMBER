@@ -1,135 +1,305 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { ROUTES, MAIN_NAV, MEGA, href } from "../../app/routes";
 import type { RouteKey } from "../../app/routes";
 import { useAuth } from "../../app/providers";
+import { ChevronDown } from "lucide-react";
 import Icon from "../ui/Icon";
 import "./Header.css";
 
-const LANGS = ["EN", "AZ", "RU"];
+const LANGS = [
+  { code: "EN", html: "en", name: "English" },
+  { code: "HU", html: "hu", name: "Magyar" },
+  { code: "AZ", html: "az", name: "Azərbaycanca" },
+] as const;
+
+function readLang() {
+  try {
+    return localStorage.getItem("azc_lang") || "EN";
+  } catch {
+    return "EN";
+  }
+}
+
+function SearchForm({ id, onDone }: { id: string; onDone?: () => void }) {
+  const navigate = useNavigate();
+  const [q, setQ] = useState("");
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const term = q.trim();
+    navigate(term ? `${href("resources")}?q=${encodeURIComponent(term)}` : href("resources"));
+    onDone?.();
+  };
+  return (
+    <form className="site-search" role="search" onSubmit={submit}>
+      <label htmlFor={id} className="visually-hidden">
+        Search the site
+      </label>
+      <input
+        id={id}
+        type="search"
+        className="site-search__input"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Search the site"
+      />
+      <button type="submit" className="site-search__btn" aria-label="Search">
+        <Icon name="search" size={18} />
+      </button>
+    </form>
+  );
+}
+
+/** Language menu at the right end of the navigation row (desktop). */
+function LangMenu({ lang, onChange }: { lang: string; onChange: (code: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const current = LANGS.find((l) => l.code === lang) ?? LANGS[0];
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        ref.current?.querySelector<HTMLButtonElement>(".lang-menu__btn")?.focus();
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div className="lang-menu" ref={ref}>
+      <button
+        type="button"
+        className="lang-menu__btn"
+        aria-expanded={open}
+        aria-controls="lang-menu-list"
+        aria-label={`Language: ${current.name}`}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <Icon name="globe" size={18} />
+        <span>{current.code}</span>
+        <ChevronDown size={16} strokeWidth={2} aria-hidden="true" className="lang-menu__chev" />
+      </button>
+      <ul id="lang-menu-list" className="lang-menu__list" hidden={!open} aria-label="Choose language">
+        {LANGS.map((l) => (
+          <li key={l.code}>
+            <button
+              type="button"
+              lang={l.html}
+              aria-current={l.code === lang ? "true" : undefined}
+              className={l.code === lang ? "is-active" : ""}
+              onClick={() => {
+                onChange(l.code);
+                setOpen(false);
+              }}
+            >
+              <span className="lang-menu__code">{l.code}</span>
+              <span className="lang-menu__name">{l.name}</span>
+              {l.code === lang && <Icon name="check" size={16} />}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export default function Header() {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const { pathname } = useLocation();
   const [menu, setMenu] = useState(false);
   const [mega, setMega] = useState<RouteKey | null>(null);
-  const [searchQ, setSearchQ] = useState("");
-  const [lang, setLang] = useState(() => localStorage.getItem("azc_lang") || "EN");
+  const [lang, setLang] = useState(readLang);
+  const navRef = useRef<HTMLDivElement>(null);
 
-  const changeLang = (next: string) => {
-    setLang(next);
-    localStorage.setItem("azc_lang", next);
+  // Close menus on navigation
+  useEffect(() => {
+    setMenu(false);
+    setMega(null);
+  }, [pathname]);
+
+  // Escape closes, click outside closes the mega menu
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMega(null);
+        setMenu(false);
+      }
+    };
+    const onClick = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) setMega(null);
+    };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onClick);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onClick);
+    };
+  }, []);
+
+  useEffect(() => {
+    const l = LANGS.find((x) => x.code === lang);
+    if (l) document.documentElement.lang = l.html;
+  }, [lang]);
+
+  const changeLang = (code: string) => {
+    setLang(code);
+    try {
+      localStorage.setItem("azc_lang", code);
+    } catch {
+      /* storage unavailable: keep the choice for this visit only */
+    }
   };
 
-  // Close menus on page change
-  useEffect(() => { setMenu(false); setMega(null); }, [pathname]);
-  useEffect(() => { document.body.style.overflow = menu ? "hidden" : ""; }, [menu]);
-
-  const m = mega ? MEGA[mega] : undefined;
-  const langs = (
-    <div className="lang" role="group" aria-label="Language">
-      {LANGS.map(l => <button key={l} type="button" className={l === lang ? "is-active" : ""} aria-pressed={l === lang} onClick={() => changeLang(l)}>{l}</button>)}
-    </div>
-  );
+  const account = user
+    ? { to: user.role === "MEMBER" ? "/portal" : "/admin", label: user.role === "MEMBER" ? "Member portal" : "Admin console" }
+    : { to: href("portal"), label: "Member login" };
 
   return (
-    <header className="site-header" onMouseLeave={() => setMega(null)}>
-      {/* Identity strip */}
-      <div className="identity">
-        <div className="wrap identity__inner">
-          <p className="identity__text">
-            <span className="identity__flag" aria-hidden />
-            AZ Chamber — independent business association<span className="identity__extra"> · Pilot market: Azerbaijan</span>
-          </p>
-          <div className="identity__tools">
-            <Link to={href("network")}>Country Network</Link>
-            {langs}
-          </div>
-        </div>
-      </div>
-
-      {/* Masthead */}
-      <div className="masthead">
-        <div className="wrap masthead__inner">
-          <Link to="/" className="brand" aria-label="AZ Chamber — home">
-            <span className="brand__mark" aria-hidden><span>AZ</span></span>
-            <span className="brand__text">
-              <span className="brand__name">AZ Chamber</span>
-              <span className="brand__sub">Azerbaijan Chamber of Commerce</span>
-            </span>
+    <>
+      <header className="masthead">
+        <div className="wrap masthead__top">
+          <Link to="/" className="brand">
+            <img className="brand__logo" src="/brand/azcham-logo.png" alt="AZCHAM, The Azerbaijan Chamber of Commerce in Hungary, home" width="960" height="329" />
           </Link>
 
-          <form className="site-search" role="search" onSubmit={e => {
-            e.preventDefault();
-            const q = searchQ.trim();
-            navigate(q ? `${href("resources")}?q=${encodeURIComponent(q)}` : href("resources"));
-          }}>
-            <label htmlFor="site-search" className="visually-hidden">Search the website</label>
-            <input id="site-search" type="search" value={searchQ} onChange={e => setSearchQ(e.target.value)} placeholder="Search services, guides, sectors…" />
-            <button type="submit" aria-label="Search"><Icon name="search" size={20} /></button>
-          </form>
-
           <div className="masthead__actions">
-            {user ? (
-              <Link to={user.role === "MEMBER" ? "/portal" : "/admin"} className="masthead__login">
-                <Icon name="users" size={18} /> {user.role === "MEMBER" ? "My Portal" : "Admin Console"}
-              </Link>
-            ) : (
-              <Link to={href("portal")} className="masthead__login"><Icon name="users" size={18} /> Member Login</Link>
-            )}
-            <Link to={href("membership", "membership-application")} className="btn btn--accent">Become a Member</Link>
+            <div className="masthead__search">
+              <SearchForm id="search-desktop" />
+            </div>
+            <Link to={account.to} className="masthead__login">
+              {account.label}
+            </Link>
+            <Link to={href("apply")} className="btn btn--primary btn--sm masthead__join">
+              Apply for membership
+            </Link>
+            <button
+              type="button"
+              className="menu-toggle"
+              aria-expanded={menu}
+              aria-controls="mobile-menu"
+              onClick={() => setMenu((m) => !m)}
+            >
+              <span className="menu-toggle__icon" aria-hidden="true" data-open={menu} />
+              {menu ? "Close" : "Menu"}
+            </button>
           </div>
-
-          <button type="button" className={`burger ${menu ? "is-open" : ""}`} onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="mobile-nav">
-            <span className="burger__lines" aria-hidden><span /><span /><span /></span>
-            <span className="burger__label">{menu ? "Close" : "Menu"}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Primary navigation */}
-      <nav className="primary-nav" aria-label="Main">
-        <div className="wrap primary-nav__inner">
-          <NavLink to="/" end className="primary-nav__home" aria-label="Home"><Icon name="building" size={18} /></NavLink>
-          {MAIN_NAV.map(k => (
-            <NavLink key={k} to={ROUTES[k].path} onMouseEnter={() => setMega(MEGA[k] ? k : null)} onFocus={() => setMega(MEGA[k] ? k : null)}
-              className={({ isActive }) => `${isActive ? "is-active" : ""} ${MEGA[k] ? "has-menu" : ""}`}>
-              {ROUTES[k].label}
-            </NavLink>
-          ))}
         </div>
 
-        {m && mega && (
-          <div className="dropdown">
-            <div className="wrap dropdown__inner">
-              <div className="dropdown__intro">
-                <h2>{ROUTES[mega].label}</h2>
-                <p>{m.intro}</p>
-                <Link to={ROUTES[mega].path} className="link-arrow">Go to {ROUTES[mega].label} <Icon name="arrow" size={16} /></Link>
+        {/* Primary navigation (desktop) */}
+        <div className="primary-nav" ref={navRef} onMouseLeave={() => setMega(null)}>
+          <div className="wrap primary-nav__inner">
+          <nav aria-label="Main">
+            <ul className="primary-nav__list">
+              {MAIN_NAV.map((k) => {
+                const panel = MEGA[k];
+                const open = mega === k;
+                return (
+                  <li key={k} className="primary-nav__item" onMouseEnter={() => setMega(panel ? k : null)}>
+                    <NavLink to={ROUTES[k].path} className="primary-nav__link">
+                      {ROUTES[k].label}
+                    </NavLink>
+                    {panel && (
+                      <>
+                        <button
+                          type="button"
+                          className="primary-nav__toggle"
+                          aria-expanded={open}
+                          aria-controls={`mega-${k}`}
+                          aria-label={`${ROUTES[k].label} menu`}
+                          onClick={() => setMega(open ? null : k)}
+                        >
+                          <ChevronDown size={16} strokeWidth={2} aria-hidden="true" />
+                        </button>
+                        <div id={`mega-${k}`} className="mega" hidden={!open}>
+                          <div className="wrap mega__inner">
+                            <div className="mega__intro">
+                              <h2 className="mega__title">{ROUTES[k].label}</h2>
+                              <p>{panel.intro}</p>
+                              <Link to={ROUTES[k].path} className="mega__overview">
+                                {ROUTES[k].label} overview
+                              </Link>
+                            </div>
+                            <ul className="mega__links">
+                              {panel.links.map(([label, page, anchor, desc]) => (
+                                <li key={label}>
+                                  <Link to={href(page, anchor || undefined)}>
+                                    <span className="mega__link-title">{label}</span>
+                                    <span className="mega__link-desc">{desc}</span>
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+          <LangMenu lang={lang} onChange={changeLang} />
+          </div>
+        </div>
+
+        {/* Mobile menu: pushes content down, no overlay */}
+        <div id="mobile-menu" className="mobile-menu" hidden={!menu}>
+          <div className="wrap">
+            <SearchForm id="search-mobile" onDone={() => setMenu(false)} />
+            <div className="mobile-lang" role="group" aria-labelledby="mobile-lang-label">
+              <span id="mobile-lang-label" className="mobile-lang__label">
+                <Icon name="globe" size={16} />
+                Language
+              </span>
+              <div className="mobile-lang__options">
+                {LANGS.map((l) => (
+                  <button
+                    key={l.code}
+                    type="button"
+                    lang={l.html}
+                    aria-pressed={l.code === lang}
+                    className={l.code === lang ? "is-active" : ""}
+                    onClick={() => changeLang(l.code)}
+                  >
+                    <b>{l.code}</b>
+                    <span>{l.name}</span>
+                  </button>
+                ))}
               </div>
-              <ul className="dropdown__links">
-                {m.links.map(([label, p, a, d]) => (
-                  <li key={label}><Link to={href(p, a || undefined)}><strong>{label}</strong><span>{d}</span></Link></li>
+            </div>
+            <nav aria-label="Main">
+              <ul className="mobile-menu__list">
+                {(Object.keys(ROUTES) as RouteKey[]).map((k) => (
+                  <li key={k}>
+                    <NavLink to={ROUTES[k].path} end={k === "home"}>
+                      {ROUTES[k].label}
+                    </NavLink>
+                  </li>
                 ))}
               </ul>
+            </nav>
+            <div className="mobile-menu__actions">
+              <Link to={href("apply")} className="btn btn--primary btn--block">
+                Apply for membership
+              </Link>
+              <Link to={account.to} className="btn btn--secondary btn--block">
+                {account.label}
+              </Link>
             </div>
           </div>
-        )}
-      </nav>
-
-      {/* Mobile navigation */}
-      <nav id="mobile-nav" className={`mobile-nav ${menu ? "is-open" : ""}`} aria-label="Mobile" hidden={!menu}>
-        <ul>
-          {(Object.keys(ROUTES) as RouteKey[]).map(k => (
-            <li key={k}><NavLink to={ROUTES[k].path} end={k === "home"}>{ROUTES[k].label} <Icon name="arrow" size={16} /></NavLink></li>
-          ))}
-        </ul>
-        <div className="mobile-nav__foot">
-          {langs}
-          <Link to={href("membership", "membership-application")} className="btn btn--accent">Become a Member</Link>
         </div>
-      </nav>
-    </header>
+      </header>
+    </>
   );
 }

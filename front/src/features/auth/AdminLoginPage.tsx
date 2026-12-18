@@ -32,9 +32,9 @@ export default function AdminLoginPage() {
   return (
     <div className="auth-shell">
       <div className="auth-card">
-        <p className="eyebrow">AZ Chamber · Administration</p>
+        <p className="eyebrow">AZCHAM · Administration</p>
         <h1>Admin Sign In</h1>
-        <p className="auth-card__sub">Restricted access for authorised AZ Chamber administrators.</p>
+        <p className="auth-card__sub">Restricted access for authorised AZCHAM administrators.</p>
         <form onSubmit={onSubmit} className="dash-form">
           <label className="field">
             <span>Admin Email</span>

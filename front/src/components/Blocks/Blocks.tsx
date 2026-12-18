@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import Select from "../ui/Select";
+import { useEffect, useId, useRef, useState } from "react";
 import type React from "react";
 import { Link as RouterLink, useNavigate, useSearchParams } from "react-router-dom";
 import { href } from "../../app/routes";
@@ -11,52 +12,98 @@ import type { Block, Card, Link, Panel } from "../../types";
 import Icon from "../ui/Icon";
 import "./Blocks.css";
 
-/* ---------- helpers ---------- */
-const isLong = (f: string) => /description|message|proposal|information|reason|objective|benefits|experience|network|sought|requirements|details/i.test(f);
-const inputType = (f: string) => (/upload/i.test(f) ? "file" : /email/i.test(f) ? "email" : /password/i.test(f) ? "password" : /phone/i.test(f) ? "tel" : /date/i.test(f) ? "date" : /website/i.test(f) ? "url" : "text");
-const pad = (n: number) => String(n).padStart(2, "0");
+const isLong = (f: string) =>
+  /description|message|proposal|information|reason|objective|benefits|experience|network|sought|requirements|details/i.test(f);
+
+const inputType = (f: string) =>
+  /upload/i.test(f)
+    ? "file"
+    : /email/i.test(f)
+      ? "email"
+      : /password/i.test(f)
+        ? "password"
+        : /phone/i.test(f)
+          ? "tel"
+          : /date/i.test(f)
+            ? "date"
+            : /website/i.test(f)
+              ? "url"
+              : "text";
 
 function LinkBtn({ link, cls = "link-arrow" }: { link: Link; cls?: string }) {
-  return <RouterLink to={href(link[1], link[2])} className={cls}>{link[0]} <Icon name="arrow" size={16} /></RouterLink>;
+  return (
+    <RouterLink to={href(link[1], link[2])} className={cls}>
+      <span>{link[0]}</span>
+      <Icon name="arrow" size={16} />
+    </RouterLink>
+  );
 }
 
 function Points({ items }: { items?: string[] }) {
-  return items?.length ? <ul className="points">{items.map(p => <li key={p}><Icon name="check" size={16} />{p}</li>)}</ul> : null;
+  return items?.length ? (
+    <ul className="points">
+      {items.map((p) => (
+        <li key={p}>
+          <Icon name="check" size={16} />
+          <span>{p}</span>
+        </li>
+      ))}
+    </ul>
+  ) : null;
 }
 
-/* ---------- animated counter ---------- */
+/* ---------- Animated Counter ---------- */
 function Counter({ to, suffix = "" }: { to: number; suffix?: string }) {
   const [v, setV] = useState(0);
   const ref = useRef<HTMLSpanElement>(null);
+
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      const t0 = performance.now(), dur = 1400;
-      const tick = (t: number) => {
-        const k = Math.min(1, (t - t0) / dur);
-        setV(Math.round(to * (1 - Math.pow(1 - k, 3))));
-        if (k < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }, { threshold: 0.5 });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        const t0 = performance.now();
+        const dur = 1200;
+        const tick = (t: number) => {
+          const k = Math.min(1, (t - t0) / dur);
+          setV(Math.round(to * (1 - Math.pow(1 - k, 3))));
+          if (k < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      },
+      { threshold: 0.4 }
+    );
     io.observe(el);
     return () => io.disconnect();
   }, [to]);
-  return <span ref={ref}>{v}{suffix}</span>;
+
+  return (
+    <span ref={ref}>
+      {v}
+      {suffix}
+    </span>
+  );
 }
 
-/* ---------- block renderers ---------- */
+/* ---------- Block Renderers ---------- */
 function Cards({ items, cols = 3 }: { items: Card[]; cols?: number }) {
   return (
     <div className={`cards cards--${cols}`}>
-      {items.map(c => (
+      {items.map((c) => (
         <article key={c.title} className={`card ${c.img ? "card--img" : ""}`}>
-          {c.img && <div className="card__media"><img src={IMG[c.img].src} alt={IMG[c.img].alt} loading="lazy" /></div>}
+          {c.img && (
+            <div className="card__media">
+              <img src={IMG[c.img].src} alt={IMG[c.img].alt} loading="lazy" />
+            </div>
+          )}
           <div className="card__body">
-            {c.icon && <span className="card__icon"><Icon name={c.icon} /></span>}
+            {c.icon && (
+              <span className="card__icon" aria-hidden="true">
+                <Icon name={c.icon} size={20} />
+              </span>
+            )}
             {c.tag && <span className="tag">{c.tag}</span>}
             <h3>{c.title}</h3>
             <p>{c.text}</p>
@@ -69,23 +116,62 @@ function Cards({ items, cols = 3 }: { items: Card[]; cols?: number }) {
   );
 }
 
+/* ---------- Interactive Pathway Directory ---------- */
 function Tabs({ items }: { items: Panel[] }) {
   const [i, setI] = useState(0);
+  const uid = useId();
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
   if (!items.length) return null;
   const p = items[i] ?? items[0];
+
+  const onKey = (e: React.KeyboardEvent) => {
+    const last = items.length - 1;
+    const next =
+      e.key === "ArrowRight" ? (i === last ? 0 : i + 1)
+      : e.key === "ArrowLeft" ? (i === 0 ? last : i - 1)
+      : e.key === "Home" ? 0
+      : e.key === "End" ? last
+      : null;
+    if (next === null) return;
+    e.preventDefault();
+    setI(next);
+    refs.current[next]?.focus();
+  };
+
   return (
     <div className="tabs">
-      <div className="tabs__list" role="tablist">
-        {items.map((t, n) => <button key={t.label} type="button" role="tab" aria-selected={n === i} className={n === i ? "is-active" : ""} onClick={() => setI(n)}>{t.label}</button>)}
+      <div className="tabs__list" role="tablist" onKeyDown={onKey}>
+        {items.map((t, n) => (
+          <button
+            key={t.label}
+            ref={(el) => { refs.current[n] = el; }}
+            type="button"
+            role="tab"
+            id={`${uid}-tab-${n}`}
+            aria-selected={n === i}
+            aria-controls={`${uid}-panel`}
+            tabIndex={n === i ? 0 : -1}
+            className="tabs__tab"
+            onClick={() => setI(n)}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
-      <div key={i} className={`tabs__panel ${p.img ? "tabs__panel--img" : ""}`} role="tabpanel">
-        <div>
+
+      <div id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-${i}`} className="tabs__panel" tabIndex={0}>
+        {p.img && <img className="tabs__img" src={IMG[p.img].src} alt={IMG[p.img].alt} loading="lazy" />}
+        <div className="tabs__text">
           {p.tag && <span className="tag">{p.tag}</span>}
           <h3>{p.title}</h3>
           <p>{p.text}</p>
-          <Points items={p.points} />
         </div>
-        {p.img && <img src={IMG[p.img].src} alt={IMG[p.img].alt} loading="lazy" />}
+        {p.points.length > 0 && (
+          <div className="tabs__points">
+            <h4>Includes</h4>
+            <Points items={p.points} />
+          </div>
+        )}
       </div>
     </div>
   );
@@ -93,38 +179,96 @@ function Tabs({ items }: { items: Panel[] }) {
 
 function Explorer({ items }: { items: Panel[] }) {
   const [i, setI] = useState(0);
+  const uid = useId();
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
   if (!items.length) return null;
   const p = items[i] ?? items[0];
+
+  const onKey = (e: React.KeyboardEvent) => {
+    const last = items.length - 1;
+    const next =
+      e.key === "ArrowDown" ? (i === last ? 0 : i + 1)
+      : e.key === "ArrowUp" ? (i === 0 ? last : i - 1)
+      : e.key === "Home" ? 0
+      : e.key === "End" ? last
+      : null;
+    if (next === null) return;
+    e.preventDefault();
+    setI(next);
+    refs.current[next]?.focus();
+  };
+
   return (
     <div className="explorer">
-      <div className="explorer__list" role="tablist" aria-orientation="vertical">
-        {items.map((t, n) => (
-          <button key={t.label} type="button" role="tab" aria-selected={n === i} className={n === i ? "is-active" : ""} onClick={() => setI(n)}>
-            <span className="explorer__num">{pad(n + 1)}</span>{t.label}<Icon name="arrow" size={16} />
-          </button>
-        ))}
-      </div>
-      <div key={i} className="explorer__panel" role="tabpanel">
-        {p.img && <img src={IMG[p.img].src} alt={IMG[p.img].alt} loading="lazy" />}
-        {p.tag && <span className="tag">{p.tag}</span>}
-        <h3>{p.title}</h3>
-        <p>{p.text}</p>
-        <Points items={p.points} />
+      <div className="explorer__layout">
+        {/* Narrow containers: a dropdown instead of a long list of buttons */}
+        <div className="explorer__select">
+          <label htmlFor={`${uid}-select`} className="field__label">Select an item</label>
+          <Select
+            id={`${uid}-select`}
+            value={String(i)}
+            onChange={(v) => setI(Number(v))}
+            options={items.map((t, n) => ({ value: String(n), label: t.label }))}
+          />
+        </div>
+
+        <div className="explorer__list" role="tablist" aria-orientation="vertical" onKeyDown={onKey}>
+          {items.map((t, n) => (
+            <button
+              key={t.label}
+              ref={(el) => { refs.current[n] = el; }}
+              type="button"
+              role="tab"
+              id={`${uid}-tab-${n}`}
+              aria-selected={n === i}
+              aria-controls={`${uid}-panel`}
+              tabIndex={n === i ? 0 : -1}
+              onClick={() => setI(n)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <div id={`${uid}-panel`} className="explorer__panel" role="tabpanel" aria-labelledby={`${uid}-tab-${i}`}>
+          {p.img && <img className="explorer__img" src={IMG[p.img].src} alt={IMG[p.img].alt} loading="lazy" />}
+          <div className="explorer__body">
+            {p.tag && <span className="tag">{p.tag}</span>}
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+            <Points items={p.points} />
+            {p.link && <LinkBtn link={p.link} />}
+          </div>
+        </div>
       </div>
     </div>
   );
 }
 
 function Accordion({ items }: { items: [string, string][] }) {
-  const [open, setOpen] = useState<number | null>(0);
+  const [open, setOpen] = useState<number | null>(null);
+  const uid = useId();
   return (
     <div className="accordion">
       {items.map(([q, a], n) => (
         <div key={q} className={`acc ${open === n ? "is-open" : ""}`}>
-          <button type="button" aria-expanded={open === n} onClick={() => setOpen(open === n ? null : n)}>
-            <span>{q}</span><Icon name="plus" size={20} />
-          </button>
-          <div className="acc__body"><div><p>{a}</p></div></div>
+          <h3 className="acc__heading">
+            <button
+              type="button"
+              id={`${uid}-q-${n}`}
+              aria-expanded={open === n}
+              aria-controls={`${uid}-a-${n}`}
+              onClick={() => setOpen(open === n ? null : n)}
+            >
+              <span>{q}</span>
+              <span className="acc__icon" aria-hidden="true" />
+            </button>
+          </h3>
+          <div className="acc__body" id={`${uid}-a-${n}`} role="region" aria-labelledby={`${uid}-q-${n}`}>
+            <div>
+              <p>{a}</p>
+            </div>
+          </div>
         </div>
       ))}
     </div>
@@ -134,46 +278,102 @@ function Accordion({ items }: { items: [string, string][] }) {
 function Process({ items }: { items: { title: string; text: string }[] }) {
   const [i, setI] = useState(0);
   if (!items.length) return null;
-  const current = items[i] ?? items[0];
+  const last = items.length - 1;
+
   return (
     <div className="process">
-      <div className="process__track" style={{ ["--p" as string]: String(i / Math.max(1, items.length - 1)) }}>
+      <ol className="process__track" style={{ ["--p" as string]: String(i / Math.max(1, last)) }}>
         {items.map((s, n) => (
-          <button key={s.title} type="button" className={`process__step ${n <= i ? "is-done" : ""} ${n === i ? "is-active" : ""}`} onClick={() => setI(n)} aria-current={n === i}>
-            <span className="process__dot">{n + 1}</span><span className="process__title">{s.title}</span>
-          </button>
+          <li key={s.title}>
+            <button
+              type="button"
+              className={`process__step ${n <= i ? "is-done" : ""} ${n === i ? "is-active" : ""}`}
+              onClick={() => setI(n)}
+              aria-current={n === i ? "step" : undefined}
+            >
+              <span className="process__dot" aria-hidden="true">{n + 1}</span>
+              <span className="process__title">{s.title}</span>
+            </button>
+          </li>
         ))}
-      </div>
-      <div key={i} className="process__detail">
-        <span className="process__count">Step {i + 1} of {items.length}</span>
-        <h3>{current.title}</h3>
-        <p>{current.text}</p>
+      </ol>
+      <div className="process__detail">
+        {/* Every stage is rendered in the same grid cell; only the current one is visible.
+            The panel therefore always has the height of the longest stage and the buttons never move. */}
+        <div className="process__stages">
+          {items.map((s, n) => (
+            <div key={s.title} className="process__stage" aria-hidden={n !== i} data-active={n === i}>
+              <span className="process__count">Stage {n + 1} of {items.length}</span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </div>
+          ))}
+        </div>
         <div className="process__nav">
-          <button type="button" className="btn btn--secondary btn--sm" disabled={i === 0} onClick={() => setI(i - 1)}>Previous</button>
-          <button type="button" className="btn btn--primary btn--sm" disabled={i === items.length - 1} onClick={() => setI(i + 1)}>Next step</button>
+          <button type="button" className="btn btn--secondary btn--sm process__btn" disabled={i === 0} onClick={() => setI(i - 1)}>
+            <Icon name="prev" size={16} />
+            Previous
+          </button>
+          <button type="button" className="btn btn--primary btn--sm process__btn" disabled={i === last} onClick={() => setI(i + 1)}>
+            Next stage
+            <Icon name="next" size={16} />
+          </button>
         </div>
       </div>
     </div>
   );
 }
 
-function Filter({ cats, items }: { cats: string[]; items: { cat: string; title: string; text: string; meta?: string }[] }) {
+function Filter({
+  cats,
+  items,
+}: {
+  cats: string[];
+  items: { cat: string; title: string; text: string; meta?: string }[];
+}) {
   const [searchParams] = useSearchParams();
   const [c, setC] = useState("All");
   const [q, setQ] = useState(() => searchParams.get("q") ?? "");
+
   useEffect(() => {
     const paramQ = searchParams.get("q");
     if (paramQ !== null) setQ(paramQ);
   }, [searchParams]);
-  const shown = items.filter(x => (c === "All" || x.cat === c) && (x.title + x.text).toLowerCase().includes(q.toLowerCase()));
+
+  const shown = items.filter(
+    (x) =>
+      (c === "All" || x.cat === c) &&
+      (x.title + x.text).toLowerCase().includes(q.toLowerCase())
+  );
+
   return (
     <div className="filter">
       <div className="filter__bar">
-        <div className="chips">{["All", ...cats].map(x => <button key={x} type="button" className={x === c ? "is-active" : ""} onClick={() => setC(x)}>{x}</button>)}</div>
-        <label className="search"><Icon name="search" size={18} /><input type="search" placeholder="Search…" value={q} onChange={e => setQ(e.target.value)} aria-label="Search" /></label>
+        <div className="chips" role="group" aria-label="Filter by category">
+          {["All", ...cats].map((x) => (
+            <button
+              key={x}
+              type="button"
+              className={x === c ? "is-active" : ""}
+              aria-pressed={x === c}
+              onClick={() => setC(x)}
+            >
+              {x}
+            </button>
+          ))}
+        </div>
+        <label className="search">
+          <span className="visually-hidden">Search these items</span>
+          <Icon name="search" size={18} />
+          <input type="search" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} />
+        </label>
       </div>
+      <p className="filter__count" aria-live="polite">
+        Showing {shown.length} of {items.length}
+      </p>
+
       <div className="filter__grid">
-        {shown.map(x => (
+        {shown.map((x) => (
           <article key={x.title} className="fitem">
             <span className="tag">{x.cat}</span>
             <h3>{x.title}</h3>
@@ -181,28 +381,41 @@ function Filter({ cats, items }: { cats: string[]; items: { cat: string; title: 
             {x.meta && <span className="fitem__meta">{x.meta}</span>}
           </article>
         ))}
-        {!shown.length && <p className="empty">No items match your selection.</p>}
+        {!shown.length && <p className="empty">Nothing matches this filter. Choose another category or clear the search.</p>}
       </div>
     </div>
   );
 }
 
-function Tiers({ items, note }: { items: { name: string; tag: string; for: string; points: string[]; featured?: boolean }[]; note?: string }) {
-  const navigate = useNavigate();
-  const [sel, setSel] = useState(() => Math.max(0, items.findIndex(x => x.featured)));
+function Tiers({
+  items,
+  note,
+}: {
+  items: { name: string; tag: string; for: string; points: string[]; featured?: boolean }[];
+  note?: string;
+}) {
   return (
     <>
-      <div className="tiers">
-        {items.map((t, n) => (
-          <article key={t.name} className={`tier ${n === sel ? "is-selected" : ""}`} onMouseEnter={() => setSel(n)}>
-            <span className="tier__tag">{t.tag}</span>
-            <h3>{t.name}</h3>
-            <p className="tier__for">{t.for}</p>
-            <Points items={t.points} />
-            <button type="button" className={`btn ${n === sel ? "btn--brass" : "btn--secondary"} btn--block`} onClick={() => navigate(`/membership?tier=${encodeURIComponent(t.name)}#membership-application`)}>Apply</button>
-          </article>
+      <ul className="tiers">
+        {items.map((t) => (
+          <li key={t.name} className="tier">
+            <div className="tier__head">
+              <h3>{t.name}</h3>
+              <span className="tier__tag">{t.tag}</span>
+            </div>
+            <div className="tier__body">
+              <p className="tier__for">{t.for}</p>
+              <Points items={t.points} />
+            </div>
+            <RouterLink
+              to={`/apply?tier=${encodeURIComponent(t.name)}`}
+              className="btn btn--secondary btn--sm tier__apply"
+            >
+              Apply<span className="visually-hidden"> for {t.name} membership</span>
+            </RouterLink>
+          </li>
         ))}
-      </div>
+      </ul>
       {note && <p className="note">{note}</p>}
     </>
   );
@@ -220,123 +433,186 @@ function detectCategory(cta: string, fields: string[]): FormCategory {
   return "general";
 }
 
-function Form({ fields, cta, options, aside }: { fields: string[]; cta: string; options?: Record<string, string[]>; aside?: { title: string; points: string[] } }) {
+type FormProps = {
+  fields: string[];
+  groups?: [string, string[]][];
+  required?: string[];
+  cta: string;
+  options?: Record<string, string[]>;
+  aside?: { title: string; points: string[]; note?: string };
+  /** Values chosen outside the form (e.g. category tiles), sent with the form fields */
+  extra?: Record<string, string>;
+  /** Extra check before sending: return a message to stop and show it */
+  validate?: () => string | null;
+};
+
+export function Form({ fields, groups, required, cta, options, aside, extra, validate }: FormProps) {
   const navigate = useNavigate();
   const { login } = useAuth();
   const [searchParams] = useSearchParams();
-  const isLoginForm = fields.length === 2 && fields[0] === "Email" && fields[1] === "Password";
-  const isNewsletter = /subscribe/i.test(cta) && fields.includes("Email");
+  const uid = useId();
+  const sets: [string, string[]][] = groups?.length ? groups : [["", fields]];
+  const all = sets.flatMap(([, f]) => f);
+  const isLoginForm = all.length === 2 && all[0] === "Email" && all[1] === "Password";
+  const isNewsletter = /subscribe/i.test(cta) && all.includes("Email");
+  const isRequired = (f: string) =>
+    required ? required.includes(f) : inputType(f) === "email" || inputType(f) === "password" || /name|subject|message/i.test(f);
+
   const [values, setValues] = useState<Record<string, string>>({});
-  const [files, setFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<Record<string, File | undefined>>({});
+  const [fileKey, setFileKey] = useState(0);
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
+  // Preselect a choice from the address, e.g. /services?service-category=Training%20%26%20Education
+  // or /membership?tier=SME
   useEffect(() => {
-    const tier = searchParams.get("tier");
-    if (tier && options) {
-      const catField = fields.find(f => /category|tier/i.test(f));
-      if (catField && options[catField]?.includes(tier)) {
-        setValues(prev => ({ ...prev, [catField]: tier }));
-      }
+    if (!options) return;
+    const picked: Record<string, string> = {};
+    for (const f of all) {
+      const v = searchParams.get(slug(f)) ?? (/membership type/i.test(f) ? searchParams.get("tier") : null);
+      if (v && options[f]?.includes(v)) picked[f] = v;
     }
-  }, [searchParams, fields, options]);
+    if (Object.keys(picked).length) setValues((prev) => ({ ...prev, ...picked }));
+  }, [searchParams, options]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const setVal = (field: string, val: string) => setValues(prev => ({ ...prev, [field]: val }));
+  const setVal = (field: string, val: string) => setValues((prev) => ({ ...prev, [field]: val }));
 
-  const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selected = Array.from(e.target.files ?? []);
-    const oversized = selected.find(f => f.size > MAX_FILE_BYTES);
-    if (oversized) {
-      setFeedback({ ok: false, text: `File "${oversized.name}" exceeds the 5 MB limit.` });
+  const onFileChange = (field: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file && file.size > MAX_FILE_BYTES) {
+      setFeedback({ ok: false, text: `"${file.name}" is larger than 5 MB. Choose a smaller file.` });
       e.target.value = "";
       return;
     }
     setFeedback(null);
-    setFiles(selected);
+    setFiles((prev) => ({ ...prev, [field]: file }));
   };
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFeedback(null);
-
-    if (!isLoginForm && !agreed) {
-      setFeedback({ ok: false, text: "Please agree to the Privacy Policy before submitting." });
+    const invalid = validate?.();
+    if (invalid) {
+      setFeedback({ ok: false, text: invalid });
       return;
     }
-
+    if (!isLoginForm && !agreed) {
+      setFeedback({ ok: false, text: "Confirm that you agree to the privacy policy to continue." });
+      return;
+    }
     setBusy(true);
     try {
       if (isLoginForm) {
         const user = await login(values["Email"] ?? "", values["Password"] ?? "");
         navigate(user.role === "ADMIN" || user.role === "COUNTRY_ADMIN" ? "/admin" : "/portal");
         return;
-      } else if (isNewsletter) {
+      }
+      if (isNewsletter) {
         const res = await submitNewsletter(values["Email"] ?? "", values["Interests"]);
         setFeedback({ ok: true, text: res.message });
-        setValues({});
       } else {
-        const category = detectCategory(cta, fields);
-        const res = await submitForm(category, values, files);
+        const res = await submitForm(detectCategory(cta, all), { ...extra, ...values }, Object.values(files).filter((f): f is File => !!f));
         setFeedback({ ok: true, text: res.message });
-        setValues({});
-        setFiles([]);
+        setFiles({});
+        setFileKey((k) => k + 1);
       }
+      setValues({});
+      setAgreed(false);
     } catch (err) {
-      setFeedback({ ok: false, text: err instanceof Error ? err.message : "Submission failed. Please try again." });
+      setFeedback({ ok: false, text: err instanceof Error ? err.message : "Submission failed. Try again in a few minutes." });
     } finally {
       setBusy(false);
     }
   };
 
+  const control = (f: string) => {
+    const id = `${uid}-${slug(f)}`;
+    const type = inputType(f);
+    const req = isRequired(f);
+    const label = f.replace(/ \(upload\)$/i, "");
+    return (
+      <div key={f} className={`field ${isLong(f) || type === "file" ? "field--wide" : ""}`}>
+        <label htmlFor={id} className="field__label">
+          {label}
+          {!req && !isLoginForm && <span className="field__optional"> (optional)</span>}
+        </label>
+        {type === "file" && <span className="field__hint" id={`${id}-hint`}>PDF, Word, PNG or JPG, up to 5 MB</span>}
+        {options?.[f] ? (
+          <Select id={id} value={values[f] ?? ""} required={req} onChange={(v) => setVal(f, v)} options={options[f]} />
+        ) : isLong(f) ? (
+          <textarea id={id} className="input input--area" rows={4} required={req} value={values[f] ?? ""} onChange={(e) => setVal(f, e.target.value)} />
+        ) : type === "file" ? (
+          <input
+            key={fileKey}
+            id={id}
+            type="file"
+            className="input input--file"
+            aria-describedby={`${id}-hint`}
+            accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
+            onChange={onFileChange(f)}
+          />
+        ) : (
+          <input
+            id={id}
+            type={type}
+            className="input"
+            required={req}
+            autoComplete={type === "password" ? "current-password" : type === "email" ? "email" : type === "tel" ? "tel" : undefined}
+            value={values[f] ?? ""}
+            onChange={(e) => setVal(f, e.target.value)}
+          />
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className={`form-wrap ${aside ? "form-wrap--aside" : ""}`}>
       <form className="form" onSubmit={onSubmit}>
-        {fields.map(f => {
-          const type = inputType(f);
-          const isRequired = type === "email" || type === "password" || /name|subject|message/i.test(f);
-          return (
-            <label key={f} className={`field ${isLong(f) ? "field--wide" : ""}`}>
-              <span>{f}</span>
-              {options?.[f] ? (
-                <select value={values[f] ?? ""} required={isRequired} onChange={e => setVal(f, e.target.value)}>
-                  <option value="" disabled>Select…</option>
-                  {options[f].map(o => <option key={o} value={o}>{o}</option>)}
-                </select>
-              ) : isLong(f) ? (
-                <textarea rows={4} required={isRequired} value={values[f] ?? ""} onChange={e => setVal(f, e.target.value)} />
-              ) : type === "file" ? (
-                <input type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" onChange={onFileChange} />
-              ) : (
-                <input
-                  type={type}
-                  required={isRequired}
-                  autoComplete={type === "password" ? "current-password" : type === "email" ? "email" : undefined}
-                  value={values[f] ?? ""}
-                  onChange={e => setVal(f, e.target.value)}
-                />
-              )}
-            </label>
-          );
-        })}
+        {sets.map(([legend, list]) =>
+          legend ? (
+            <fieldset key={legend} className="form__group">
+              <legend>{legend}</legend>
+              <div className="form__grid">{list.map(control)}</div>
+            </fieldset>
+          ) : (
+            <div key="all" className="form__grid">{list.map(control)}</div>
+          )
+        )}
+
         {!isLoginForm && (
-          <label className="check field--wide">
-            <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} /> I agree to the processing of my data in line with the Privacy Policy.
+          <label className="check">
+            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+            <span>
+              I agree to AZCHAM processing these details under the{" "}
+              <a href="/documents/privacy-policy.pdf" target="_blank" rel="noopener">privacy policy</a>.
+            </span>
           </label>
         )}
+
         <div className="form__actions">
-          <button type="submit" className="btn btn--primary" disabled={busy}>{busy ? "Sending…" : cta}</button>
+          <button type="submit" className="btn btn--primary" disabled={busy}>
+            {busy && <span className="spinner" aria-hidden="true" />}
+            {busy ? "Sending" : cta}
+          </button>
+        </div>
+        <div aria-live="polite">
           {feedback && (
-            <span className="form__ok" role="status" style={feedback.ok ? undefined : { color: "#b42318" }}>
-              {feedback.ok && <Icon name="check" size={18} />} {feedback.text}
-            </span>
+            <p className={`status ${feedback.ok ? "status--ok" : "status--err"}`}>
+              {feedback.ok && <Icon name="check" size={16} />}
+              <span>{feedback.text}</span>
+            </p>
           )}
         </div>
       </form>
+
       {aside && (
         <aside className="form-aside">
           <h3>{aside.title}</h3>
           <Points items={aside.points} />
+          {aside.note && <p className="form-aside__note">{aside.note}</p>}
         </aside>
       )}
     </div>
@@ -347,28 +623,66 @@ function Body({ b }: { b: Block }) {
   switch (b.t) {
     case "intro":
       return (
-        <div className="intro">
-          <div>
+        <div className={`intro ${b.img ? "intro--media" : ""}`}>
+          <div className="intro__copy">
             <p className="intro__lead">{b.lead}</p>
-            <div className="prose">{b.p.map(p => <p key={p}>{p}</p>)}</div>
+            <div className="prose">
+              {b.p.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+            {b.facts && (
+              <div className="intro__meta">
+                {b.facts.map(([k, v]) => (
+                  <div key={k} className="intro__meta-item">
+                    <span>{k}</span>
+                    <strong>{v}</strong>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
-          {b.facts && <dl className="facts">{b.facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+          {b.img && (
+            <div className="intro__visual">
+              <img src={IMG[b.img].src} alt={IMG[b.img].alt} loading="lazy" />
+            </div>
+          )}
         </div>
       );
-    case "cards": return <Cards items={b.items} cols={b.cols} />;
-    case "tabs": return <Tabs items={b.items} />;
-    case "explorer": return <Explorer items={b.items} />;
-    case "accordion": return <Accordion items={b.items} />;
-    case "process": return <Process items={b.items} />;
-    case "filter": return <Filter cats={b.cats} items={b.items} />;
-    case "tiers": return <Tiers items={b.items} note={b.note} />;
-    case "form": return <Form key={b.cta + b.fields.join("|")} fields={b.fields} cta={b.cta} options={b.options} aside={b.aside} />;
+    case "cards":
+      return <Cards items={b.items} cols={b.cols} />;
+    case "tabs":
+      return <Tabs items={b.items} />;
+    case "explorer":
+      return <Explorer items={b.items} />;
+    case "accordion":
+      return <Accordion items={b.items} />;
+    case "process":
+      return <Process items={b.items} />;
+    case "filter":
+      return <Filter cats={b.cats} items={b.items} />;
+    case "tiers":
+      return <Tiers items={b.items} note={b.note} />;
+    case "form":
+      return (
+        <Form
+          key={b.cta + b.fields.join("|")}
+          fields={b.fields}
+          groups={b.groups}
+          required={b.required}
+          cta={b.cta}
+          options={b.options}
+          aside={b.aside}
+        />
+      );
     case "stats":
       return (
         <div className="stats">
-          {b.items.map(x => (
+          {b.items.map((x) => (
             <div key={x.label} className="stat">
-              <span className="stat__value"><Counter to={x.value} suffix={x.suffix} /></span>
+              <span className="stat__value">
+                <Counter to={x.value} suffix={x.suffix} />
+              </span>
               <span className="stat__label">{x.label}</span>
               {x.text && <p>{x.text}</p>}
             </div>
@@ -376,11 +690,56 @@ function Body({ b }: { b: Block }) {
         </div>
       );
     case "columns":
-      return <div className="columns">{b.items.map((c, n) => <div key={c.title} className="column"><span className="column__num">{pad(n + 1)}</span><h3>{c.title}</h3><p>{c.text}</p></div>)}</div>;
-    case "list":
       return (
         <>
-          <ul className="list">{b.items.map((x, i) => <li key={x}><span className="num">{pad(i + 1)}</span>{x}</li>)}</ul>
+          <div className="columns">
+            {b.items.map((c, n) => (
+              <div key={c.title} className="column">
+                <span className="column__num" aria-hidden="true">{n + 1}</span>
+                <h3>{c.title}</h3>
+                <p>{c.text}</p>
+              </div>
+            ))}
+          </div>
+          {b.link && (
+            <p className="columns__cta">
+              <LinkBtn link={b.link} cls="btn btn--primary" />
+            </p>
+          )}
+        </>
+      );
+    case "list":
+      if (b.files)
+        return (
+          <>
+            <ul className="docs">
+              {b.items.map((x) => (
+                <li key={x}>
+                  <a href={`/documents/${slug(x)}.pdf`} download={`AZCHAM - ${x}.pdf`} className="doc">
+                    <span className="doc__icon" aria-hidden="true">
+                      <Icon name="doc" size={20} />
+                    </span>
+                    <span className="doc__name">{x}</span>
+                    <span className="doc__meta">PDF</span>
+                    <Icon name="download" size={18} className="doc__dl" />
+                    <span className="visually-hidden"> (download PDF)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            {b.note && <p className="note">{b.note}</p>}
+          </>
+        );
+      return (
+        <>
+          <ul className="list">
+            {b.items.map((x, i) => (
+              <li key={x}>
+                <span className="num">{i + 1}.</span>
+                <span>{x}</span>
+              </li>
+            ))}
+          </ul>
           {b.note && <p className="note">{b.note}</p>}
         </>
       );
@@ -388,20 +747,101 @@ function Body({ b }: { b: Block }) {
       return (
         <>
           <div className="table-wrap">
-            <table className="table">
-              <thead><tr>{b.head.map(h => <th key={h} scope="col">{h}</th>)}</tr></thead>
-              <tbody>{b.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} data-label={b.head[j]}>{c}</td>)}</tr>)}</tbody>
+            <table className={`table ${b.rows.some((r) => r.includes("✓")) ? "table--marks" : ""}`}>
+              <thead>
+                <tr>
+                  {b.head.map((h) => (
+                    <th key={h} scope="col">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {b.rows.map((r, i) => (
+                  <tr key={i}>
+                    {r.map((c, j) =>
+                      j === 0 ? (
+                        <th key={j} scope="row">{c}</th>
+                      ) : (
+                        <td key={j} data-label={b.head[j]} className={c === "✓" || c === "—" ? "table__mark" : undefined}>
+                          {c === "✓" ? (
+                            <>
+                              <Icon name="check" size={18} className="table__yes" />
+                              <span className="visually-hidden">Included</span>
+                            </>
+                          ) : c === "—" ? (
+                            <>
+                              <span className="table__no" aria-hidden="true">—</span>
+                              <span className="visually-hidden">Not included</span>
+                            </>
+                          ) : b.head[j] === "Status" ? (
+                            <span className={`table__status table__status--${c.split(/\W/)[0].toLowerCase()}`}>{c}</span>
+                          ) : (
+                            c
+                          )}
+                        </td>
+                      )
+                    )}
+                  </tr>
+                ))}
+              </tbody>
             </table>
           </div>
           {b.note && <p className="note">{b.note}</p>}
         </>
       );
+    case "profile":
+      return (
+        <div className="profile">
+          <div className="profile__top">
+            <figure className="profile__media">
+              <img src={IMG[b.img].src} alt={IMG[b.img].alt} loading="lazy" decoding="async" />
+              {b.caption && <figcaption>{b.caption}</figcaption>}
+            </figure>
+            <div className="profile__story">
+              <p className="profile__lead">{b.lead}</p>
+              <div className="prose">
+                {b.p.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+            </div>
+          </div>
+          <dl className="profile__figures">
+            {b.figures.map((f) => (
+              <div className="profile__figure" key={f.label}>
+                <dt>{f.label}</dt>
+                <dd className="profile__value">{f.value}</dd>
+                <dd className="profile__note">{f.text}</dd>
+              </div>
+            ))}
+          </dl>
+          <ul className="profile__facts">
+            {b.facts.map((f) => (
+              <li key={f.title}>
+                <span className="profile__icon"><Icon name={f.icon} size={22} /></span>
+                <div>
+                  <h3>{f.title}</h3>
+                  <p>{f.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
     case "split":
       return (
         <div className={`split ${b.reverse ? "split--rev" : ""}`}>
-          <div className="split__media"><img src={IMG[b.img].src} alt={IMG[b.img].alt} loading="lazy" /></div>
-          <div>
-            <div className="prose">{b.p.map(p => <p key={p}>{p}</p>)}</div>
+          <div className="split__media">
+            <img src={IMG[b.img].src} alt={IMG[b.img].alt} loading="lazy" />
+          </div>
+          <div className="split__body">
+            <div className="prose">
+              {b.p.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
             <Points items={b.points} />
             {b.link && <LinkBtn link={b.link} cls="btn btn--secondary" />}
           </div>
@@ -412,50 +852,61 @@ function Body({ b }: { b: Block }) {
   }
 }
 
-/* ---------- section wrapper ---------- */
-/** contained = inside the inner-page main column (no full-width backgrounds). */
-export default function BlockView({ b, contained = false }: { b: Block; contained?: boolean }) {
+export default function BlockView({
+  b,
+  contained = false,
+}: {
+  b: Block;
+  contained?: boolean;
+}) {
   const id = b.h ? slug(b.h) : undefined;
-  // Plain function (not a component) so child state such as open tabs is kept between renders
-  const wrap = (children: React.ReactNode) => (contained ? children : <div className="wrap">{children}</div>);
+  const wrap = (children: React.ReactNode) =>
+    contained ? children : <div className="wrap">{children}</div>;
 
-  if (b.t === "marquee")
-    return (
-      <section className={`topics ${contained ? "topics--contained" : ""}`} aria-label="Topics">
-        {wrap(<>
-          <span className="topics__label">Key topics</span>
-          <ul>{b.items.map(x => <li key={x}>{x}</li>)}</ul>
-        </>)}
-      </section>
-    );
+  if (b.t === "marquee") return null;
 
   if (b.t === "feature")
     return (
       <section className={`feature ${contained ? "feature--contained" : ""}`} id={id}>
-        <img className="feature__img" src={IMG[b.img].src} alt="" loading="lazy" />
+        <img className="feature__img" src={IMG[b.img].src} alt="" loading="lazy" decoding="async" />
+        <div className="feature__scrim" aria-hidden="true" />
         <div className={`feature__inner ${contained ? "" : "wrap"}`}>
-          {b.eyebrow && <p className="eyebrow eyebrow--light">{b.eyebrow}</p>}
-          {b.h && <h2 className="section-title">{b.h}</h2>}
+          {b.h && <h2 className="section__title">{b.h}</h2>}
           <blockquote>{b.quote}</blockquote>
           {b.text && <p className="feature__text">{b.text}</p>}
-          {b.points && <ul className="feature__points">{b.points.map(p => <li key={p}><Icon name="check" size={16} />{p}</li>)}</ul>}
+          {b.points && (
+            <ul className="feature__points">
+              {b.points.map((p) => (
+                <li key={p}>
+                  <Icon name="check" size={16} />
+                  <span>{p}</span>
+                </li>
+              ))}
+            </ul>
+          )}
           {b.link && <LinkBtn link={b.link} cls="btn btn--accent" />}
         </div>
       </section>
     );
 
   return (
-    <section id={id} className={`section tone-${b.tone ?? "white"} ${contained ? "section--contained" : ""}`}>
-      {wrap(<>
-        {(b.h || b.eyebrow) && (
-          <div className="section__head">
-            {b.eyebrow && <p className="eyebrow">{b.eyebrow}</p>}
-            {b.h && <h2 className="section-title">{b.h}</h2>}
-            {b.d && <p className="lead">{b.d}</p>}
-          </div>
-        )}
-        <Body b={b} />
-      </>)}
+    <section
+      id={id}
+      className={`section tone-${b.tone ?? "white"} ${contained ? "section--contained" : ""}`}
+    >
+      {wrap(
+        <>
+          {b.h && (
+            <div className="section__head">
+              <div>
+                <h2 className="section__title">{b.h}</h2>
+                {b.d && <p className="section__intro">{b.d}</p>}
+              </div>
+            </div>
+          )}
+          <Body b={b} />
+        </>
+      )}
     </section>
   );
 }

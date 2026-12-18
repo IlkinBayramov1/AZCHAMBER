@@ -4,7 +4,7 @@ import { getPortalDashboard, updatePortalCompany } from "../../api/portal.api";
 export default function CompanyProfile() {
   const [name, setName] = useState("");
   const [sector, setSector] = useState("");
-  const [country, setCountry] = useState("Azerbaijan");
+  const [country, setCountry] = useState("Hungary");
   const [website, setWebsite] = useState("");
   const [description, setDescription] = useState("");
   const [busy, setBusy] = useState(false);

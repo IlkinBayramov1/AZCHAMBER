@@ -1,55 +1,124 @@
 /* =====================================================================
-   AZ CHAMBER — THEME
+   AZ CHAMBER — DESIGN TOKENS (v2)
    ---------------------------------------------------------------------
-   This is the ONLY file you need to edit to change the site's colours,
-   fonts and shapes. Every other CSS file uses these variables.
-
-   Example: to make the brand green, change --color-primary,
-   --color-primary-dark and --color-primary-light below and save.
+   Palette: Caspian navy + one interactive blue + brass as a brand detail.
+   Type:    Source Serif 4 for display headings (h1, h2),
+            Public Sans for everything else (body, UI, h3/h4).
+   Space:   4-point base, 8-point rhythm. Only use the --space-* steps.
+   Radius:  one radius (4px) for controls, panels and images.
+   Fonts are loaded in index.html.
    ===================================================================== */
 
 :root {
-  /* ---------- Brand colours ---------- */
-  --color-primary: #14283f;        /* main brand colour: nav bar, buttons, headings */
-  --color-primary-dark: #0d1c2d;   /* darker shade: top strip, overlays */
-  --color-primary-light: #203d59;  /* lighter shade: hover states */
-  --color-accent: #b18a52;         /* accent: highlights, active indicators */
-  --color-accent-dark: #8e6c3c;    /* accent hover */
-  --color-accent-light: #d9b77e;   /* accent on dark backgrounds */
-  --color-secondary: #0f5c63;      /* secondary: links, icons, tags */
-  --color-secondary-light: #e4efee;/* secondary tint: tag and icon backgrounds */
+  /* ---------- Core palette ---------- */
+  --navy-900: #0a1f36;   /* utility bar, footer */
+  --navy-800: #0e2a47;   /* brand, hero, primary buttons */
+  --navy-700: #173a5e;   /* primary hover */
+  --navy-050: #edf2f7;   /* tinted surfaces */
 
-  /* ---------- Neutrals ---------- */
-  --color-bg: #ffffff;             /* page background */
-  --color-surface: #f3f5f7;        /* light grey panels */
-  --color-surface-alt: #f4f2ed;    /* warm ivory panels */
-  --color-border: #d9dee3;         /* default borders */
-  --color-border-strong: #a9b4bf;  /* form inputs, strong dividers */
-  --color-text: #1d2833;           /* body text */
-  --color-text-muted: #4f5e6d;     /* secondary text */
-  --color-text-subtle: #7d8893;    /* captions, notes */
-  --color-on-primary: #ffffff;     /* text on primary backgrounds */
-  --color-on-primary-muted: #c3ccd5;
-  --color-footer-bg: #0f2133;      /* footer background */
+  --blue-600: #1659a6;   /* links and interactive text (7.0:1 on white) */
+  --blue-700: #0f4580;   /* link hover */
+  --blue-050: #e8f0fa;
+
+  --brass-700: #7d5f2c;  /* brass text on white (5.9:1) */
+  --brass-500: #b08a4e;  /* rules, active indicators, brand mark */
+  --brass-300: #d9bd8c;  /* brass on navy */
+
+  --ink: #17212c;        /* body text */
+  --slate: #4d5b6a;      /* secondary text (7.1:1) */
+  --slate-light: #66727f;/* captions (4.9:1) */
+  --mist: #f3f5f8;       /* alternate section background */
+  --line: #d6dde4;       /* dividers */
+  --line-soft: #e6ebf0;
+  --line-strong: #8f9ba8;/* input borders */
+  --white: #ffffff;
+  --on-navy: #ffffff;
+  --on-navy-muted: #b9c6d4;
+
+  --focus: #ffd24d;      /* keyboard focus (GOV.UK-style yellow) */
 
   /* ---------- Status ---------- */
-  --color-info: #1d4f7a;
-  --color-info-bg: #e8eff6;
-  --color-success: #2e7d5b;
-  --color-warning: #8a5a12;
-  --color-warning-bg: #fbf3e4;
-  --color-focus: #f2b632;          /* keyboard focus outline (accessibility) */
+  --success: #1f6e4e;  --success-bg: #e6f4ee;
+  --danger: #a12a2b;   --danger-bg: #fbeaea;
+  --warning: #8c5811;  --warning-bg: #fcf3e3;
+  --info: #184e77;     --info-bg: #e7f0f7;
 
   /* ---------- Typography ---------- */
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-heading: var(--font-sans);          /* set to var(--font-serif) for an editorial look */
-  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
-  --weight-heading: 700;
+  --font-body: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
 
-  /* ---------- Shape & layout ---------- */
-  --radius: 2px;                   /* 0 = fully square, 4px = softer */
-  --container: 1280px;
-  --header-offset: 150px;          /* space kept above anchors when scrolling */
-  --shadow: 0 2px 4px rgba(0, 0, 0, .06), 0 12px 28px -14px rgba(0, 0, 0, .22);
-  --transition: 160ms ease;
+  /* Type ramp: size / line-height pairs */
+  --text-xs: 13px;   --leading-xs: 20px;
+  --text-sm: 14px;   --leading-sm: 22px;
+  --text-base: 16px; --leading-base: 26px;
+  --text-md: 18px;   --leading-md: 28px;
+  --text-lg: 20px;   --leading-lg: 28px;
+  --text-xl: 24px;   --leading-xl: 32px;
+  --text-2xl: 32px;  --leading-2xl: 40px;
+  --text-3xl: 40px;  --leading-3xl: 48px;
+  --text-4xl: 52px;  --leading-4xl: 60px;
+
+  /* ---------- Spacing (4 / 8-point) ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+  --space-8: 48px;
+  --space-9: 64px;
+  --space-10: 80px;
+  --space-11: 96px;
+
+  /* ---------- Geometry, elevation, motion ---------- */
+  --radius: 4px;
+  --container: 1200px;
+  --gutter: 24px;
+  --shadow-overlay: 0 12px 32px -8px rgba(10, 31, 54, 0.18), 0 2px 6px rgba(10, 31, 54, 0.06);
+  --transition: 160ms cubic-bezier(0.2, 0, 0, 1);
+
+  /* =================================================================
+     LEGACY ALIASES — keep existing pages, Blocks and dashboard styles
+     working while they are migrated. Do not use in new code.
+     ================================================================= */
+  --color-primary: var(--navy-800);
+  --color-primary-dark: var(--navy-900);
+  --color-primary-light: var(--navy-700);
+  --color-primary-tint: var(--navy-050);
+  --color-accent: var(--brass-500);
+  --color-accent-dark: var(--brass-700);
+  --color-accent-light: var(--brass-300);
+  --color-accent-tint: #f8f3ea;
+  --color-secondary: var(--blue-600);
+  --color-secondary-dark: var(--blue-700);
+  --color-secondary-light: var(--blue-050);
+  --color-bg: var(--white);
+  --color-surface: var(--mist);
+  --color-surface-alt: var(--mist);
+  --color-border: var(--line);
+  --color-border-subtle: var(--line-soft);
+  --color-border-strong: var(--line-strong);
+  --color-text: var(--ink);
+  --color-text-muted: var(--slate);
+  --color-text-subtle: var(--slate-light);
+  --color-on-primary: var(--on-navy);
+  --color-on-primary-muted: var(--on-navy-muted);
+  --color-footer-bg: var(--navy-900);
+  --color-info: var(--info);       --color-info-bg: var(--info-bg);
+  --color-success: var(--success); --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning); --color-warning-bg: var(--warning-bg);
+  --color-danger: var(--danger);   --color-danger-bg: var(--danger-bg);
+  --color-focus: var(--focus);
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-display);
+  --font-heading: var(--font-display);
+  --weight-heading: 600;
+  --radius-sm: var(--radius);
+  --radius-lg: var(--radius);
+  --header-offset: var(--space-5);
+  --shadow-xs: 0 1px 2px rgba(10, 31, 54, 0.05);
+  --shadow-sm: 0 1px 3px rgba(10, 31, 54, 0.08);
+  --shadow: 0 4px 12px -4px rgba(10, 31, 54, 0.1);
+  --shadow-lg: var(--shadow-overlay);
 }

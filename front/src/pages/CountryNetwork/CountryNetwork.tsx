@@ -4,63 +4,66 @@ import type { Block } from "../../types";
 import "./CountryNetwork.css";
 
 const blocks: Block[] = [
-  { t: "intro", eyebrow: "Country network", h: "One platform, designed for many markets",
-    lead: "AZ Chamber is built as a multi-country platform. Azerbaijan is the active pilot country; further countries will join as local partners and teams are established.",
-    p: ["Each country will have its own members, services, events, companies and administrators, while all members share one international network, directory and opportunities board.", "Countries listed below as future markets are examples of expansion priorities. They are not operational branches or confirmed partners."],
-    facts: [["Active country", "Azerbaijan (pilot)"], ["Architecture", "Multi-country, multilingual"], ["Future markets", "Not yet operational"]] },
+  { t: "intro", h: "One chamber, working in Hungary and Azerbaijan",
+    lead: "AZCHAM is registered in Hungary and works from an office in Budapest. We plan to add contact points in Hungarian regional cities and in Baku. These are not yet open.",
+    p: ["All members belong to one network, with one member directory and one events calendar, wherever they are based. The Budapest office handles membership, introductions, events and trade missions for both countries.", "The planned locations listed below are intentions, not open offices or confirmed partners. We will announce each one when it opens, with its address and contact person."] },
 
-  { t: "table", tone: "grey", eyebrow: "Status", h: "Global network",
-    head: s("Country|Status|Notes"),
+  { t: "table", tone: "grey", h: "Where we work", d: "Only the Budapest office and online services are active at present.",
+    head: s("Location|Status|Notes"),
     rows: [
-      ["Azerbaijan", "Active — pilot country", "Full platform"],
-      ...s("Türkiye|Georgia|Kazakhstan|Uzbekistan|United Arab Emirates|Germany|United Kingdom").map(x => [x, "Future market", "Not yet operational"]),
+      ["Budapest", "Active", "Registered office. Address to be announced"],
+      ["Hungarian regional cities", "Planned", "Not yet operational. Locations to be announced"],
+      ["Baku", "Planned", "Not yet operational. Contact point for members in Azerbaijan"],
+      ["Online", "Active", "Briefings, introductions and some events, run from Budapest"],
     ] },
 
-  { t: "columns", tone: "navy", eyebrow: "How it works", h: "Global and local, connected",
+  { t: "cards", h: "Budapest office and planned contact points", cols: 2,
     items: [
-      { title: "Global data", text: "Global membership, international partners, global events, international opportunities and cross-border connections." },
-      { title: "Country data", text: "Local companies, memberships, services, events, investment projects and business guides." },
-      { title: "Country selector", text: "Visitors choose a country to see its local information, services, events and companies." },
-      { title: "Country admins", text: "Each country team manages only its own content, under common standards." },
+      { icon: "building", title: "Budapest office", text: "Runs membership, the member directory, B2B introductions, events and Budapest–Baku trade missions." },
+      { icon: "map", title: "Regional contact points", text: "Planned. Would meet companies outside Budapest and pass their requests to the Budapest office." },
+      { icon: "pin", title: "Baku contact point", text: "Planned. Would support members on visits to Azerbaijan and help with meetings and events in Baku." },
+      { icon: "shield", title: "Shared standards", text: "Every location would follow the same membership rules, service standards and data protection policy." },
     ] },
 
-  { t: "cards", eyebrow: "Country pages", h: "What each country page will include", cols: 4,
+  { t: "cards", tone: "grey", h: "What each location will offer", cols: 4,
     items: [
-      { icon: "map", title: "Country overview", text: "Economy, market and business environment." },
-      { icon: "building", title: "Local chamber", text: "Local team, office and governance." },
-      { icon: "users", title: "Membership", text: "Local membership and benefits." },
-      { icon: "briefcase", title: "Services", text: "Services delivered locally." },
-      { icon: "chart", title: "Investment", text: "Local investment opportunities." },
-      { icon: "calendar", title: "Events", text: "Local events and delegations." },
-      { icon: "handshake", title: "Local partners", text: "Confirmed local partners." },
-      { icon: "mail", title: "Contact", text: "Local representatives and contacts." },
+      { icon: "map", title: "Local information", text: "Briefings on the local market and business rules." },
+      { icon: "building", title: "Contact point", text: "A named person and, where possible, a meeting room." },
+      { icon: "users", title: "Membership", text: "Help joining AZCHAM and using member services." },
+      { icon: "briefcase", title: "Services", text: "Introductions and referrals to service providers." },
+      { icon: "chart", title: "Investment", text: "Information on projects and official sources." },
+      { icon: "calendar", title: "Events", text: "Local events and visiting delegations." },
+      { icon: "handshake", title: "Introductions", text: "Meetings with local companies and professionals." },
+      { icon: "mail", title: "Contact", text: "Contact details, to be announced when each opens." },
     ] },
 
-  { t: "explorer", tone: "ivory", eyebrow: "Representation", h: "Country representatives",
+  { t: "explorer", h: "Roles in the network", d: "Names will be published once people are appointed.",
     items: [
-      { label: "Country Director", title: "Country Director", text: "Leads AZ Chamber's operations in a country and represents it locally.", points: ["Local strategy", "Partnerships", "Team leadership", "Reporting to central management"] },
-      { label: "Local Representative", title: "Local Representative", text: "First point of contact for local companies and partners.", points: ["Member relations", "Local outreach", "Event support"] },
-      { label: "Local Management Team", title: "Local Management Team", text: "Delivers membership, services and events locally.", points: ["Membership", "Services", "Events", "Communications"] },
-      { label: "Local Advisory Board", title: "Local Advisory Board", text: "Experienced local business leaders advising the country team.", points: ["Market insight", "Network", "Strategic advice"] },
+      { label: "Office Manager", title: "Budapest Office Manager", text: "Runs day-to-day work at the Budapest office. Name to be announced.", points: ["Member services", "Events and missions", "Contact with institutions", "Reporting to the board"] },
+      { label: "Regional Contact", title: "Regional Contact Person (planned)", text: "Would be the first point of contact for companies in a Hungarian regional city.", points: ["Member relations", "Local outreach", "Event support"] },
+      { label: "Baku Contact", title: "Baku Contact Person (planned)", text: "Would support members in Azerbaijan and Hungarian members visiting Baku.", points: ["Meetings and visits", "Event support", "Local referrals", "Communications"] },
+      { label: "Advisory Board", title: "Advisory Board", text: "Business people from both countries advising the chamber. Members to be announced.", points: ["Market knowledge", "Contacts", "Advice on priorities"] },
     ] },
 
-  { t: "process", eyebrow: "Join the network", h: "Becoming a country partner",
+  { t: "columns", tone: "grey", h: "Hosting a contact point", d: "How an organisation can become an AZCHAM contact point.", link: ["Offer to host a contact point", "/contact?inquiry-type=Partnership", "contact-form"],
     items: [
-      { title: "Application", text: "Submit the country partner application describing your organisation and proposed model." },
-      { title: "Assessment", text: "We assess experience, local network, governance and fit." },
-      { title: "Business plan", text: "Together we prepare a plan for membership, services and events in the country." },
-      { title: "Agreement", text: "We sign a country partnership agreement setting out rights and standards." },
-      { title: "Launch", text: "The country is activated on the platform and announced to the network." },
+      { title: "Application", text: "Tell us about your organisation, your city and how you would host a contact point." },
+      { title: "Assessment", text: "We look at your experience, your local contacts and how you are run." },
+      { title: "Work plan", text: "Together we agree what the contact point would do for members and events." },
+      { title: "Agreement", text: "We sign an agreement that sets out roles and standards." },
+      { title: "Opening", text: "We announce the contact point to members, with its address and contact person." },
     ] },
 
-  { t: "form", tone: "grey", eyebrow: "Apply", h: "Become a country partner",
-    fields: s("Country|Organisation name|Existing chamber or association|Representative|Email|Business experience|Local network|Proposed cooperation model|Partnership proposal"),
-    options: { "Existing chamber or association": s("Yes — chamber of commerce|Yes — business association|No — company or consultancy|Other") },
-    cta: "Submit application",
-    aside: { title: "We look for", points: ["Strong local business network", "Relevant experience", "Commitment to our standards", "Capacity to deliver services"] } },
+
+  { t: "accordion", h: "Network questions",
+    items: [
+      ["Where is AZCHAM's office?", "In Budapest. The address will be published on the Contact page."],
+      ["Is there an office in Baku?", "Not yet. A contact point in Baku is planned. Until it opens, the Budapest office supports members in both countries."],
+      ["Can my organisation host a contact point?", "Yes. Write to us through the Contact page. We look for organisations with good local business contacts and experience with Hungary and Azerbaijan."],
+    ] },
 ];
 
 export default function CountryNetwork() {
-  return <PageLayout className="page--country-network" nav="Country Network" title="Country Network" eyebrow="International" img="hero3"
-    intro="One platform, designed for many markets. Azerbaijan is the active pilot country." blocks={blocks} />;
+  return <PageLayout className="page--country-network" nav="Our network" title="Our network" eyebrow="Hungary and Azerbaijan" img="hero3"
+    intro="Our office is in Budapest. Contact points in Hungarian regional cities and in Baku are planned but not yet open." blocks={blocks} />;
 }

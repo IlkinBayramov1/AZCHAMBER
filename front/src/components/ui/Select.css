@@ -1,0 +1,86 @@
+/* Site dropdown (components/ui/Select.tsx). The closed state shares the .input look from base.css. */
+.select { position: relative; width: 100%; min-width: 0; max-width: 100%; }
+
+.select__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.select__trigger:disabled { cursor: not-allowed; }
+.select__value { overflow: hidden; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+.select__trigger.is-placeholder .select__value { color: var(--slate-light); }
+.select__chevron { flex: none; color: var(--navy-800); transition: transform var(--transition); }
+.select.is-open .select__chevron { transform: rotate(180deg); }
+.select.is-open .select__trigger { border-color: var(--navy-800); }
+
+.select__list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 40;
+  min-width: 200px;
+  max-height: 296px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  box-shadow: 0 16px 36px -12px rgba(11, 30, 56, 0.28), 0 2px 6px rgba(11, 30, 56, 0.06);
+  animation: select-in 140ms ease-out;
+}
+.select.is-up .select__list { top: auto; bottom: calc(100% + 6px); }
+@keyframes select-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+.select.is-up .select__list { animation-name: select-in-up; }
+@keyframes select-in-up {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.select__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 42px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 5px;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  color: var(--ink);
+  cursor: pointer;
+}
+.select__option.is-active { background: var(--navy-050); color: var(--navy-900); }
+.select__option[aria-selected="true"] { font-weight: 600; color: var(--navy-900); }
+.select__option span { min-width: 0; overflow-wrap: anywhere; }
+.select__option svg { flex: none; color: var(--navy-800); }
+
+/* Hidden native select, only for browser validation of required fields */
+.select__native {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Narrow lists inside the dropdown get a slim scroll bar */
+.select__list::-webkit-scrollbar { width: 8px; }
+.select__list::-webkit-scrollbar-track { background: transparent; border-left: 0; }
+.select__list::-webkit-scrollbar-thumb { border: 2px solid var(--white); }

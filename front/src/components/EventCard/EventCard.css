@@ -1,0 +1,42 @@
+/* ---------- Event cards (news card + date badge) ---------- */
+.event-card .news-card__media { position: relative; }
+.event-card__badge {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  display: grid;
+  justify-items: center;
+  min-width: 56px;
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  border-bottom: 3px solid var(--brass-500);
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: 0 6px 16px -8px rgba(11, 30, 56, 0.5);
+  line-height: 1;
+  color: var(--navy-900);
+}
+.event-card__badge b { font-family: var(--font-display); font-size: 1.6rem; font-weight: 600; }
+.event-card__badge span {
+  margin-top: 4px;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--slate);
+}
+.event-card.is-past .news-card__media img { filter: grayscale(0.85); }
+.event-card.is-past a:hover .news-card__media img { filter: none; }
+.event-card.is-past .event-card__badge { border-bottom-color: var(--line-strong); }
+
+.event-card__type {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  padding: 3px var(--space-2);
+  border-radius: var(--radius);
+  background: rgba(11, 30, 56, 0.86);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--white);
+}
