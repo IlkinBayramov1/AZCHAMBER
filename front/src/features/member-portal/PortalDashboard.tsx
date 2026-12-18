@@ -1,5 +1,7 @@
+"use client";
+
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { getPortalDashboard } from "../../api/portal.api";
 import type { CompanyInfo } from "../../api/auth.api";
 
@@ -21,7 +23,7 @@ export default function PortalDashboard() {
     <div>
       <div className="dash-head">
         <h1>Member Dashboard</h1>
-        <Link to="/portal/company" className="btn btn--primary btn--sm">Edit Company Profile</Link>
+        <Link href="/portal/company" className="btn btn--primary btn--sm">Edit Company Profile</Link>
       </div>
       {error && <p className="dash-error">{error}</p>}
       <div className="dash-grid">
@@ -33,12 +35,12 @@ export default function PortalDashboard() {
         <div className="dash-card">
           <div className="dash-card__label">Verified Directory Companies</div>
           <div className="dash-card__num">{stats.verifiedMembers}</div>
-          <Link to="/portal/directory">Browse directory →</Link>
+          <Link href="/portal/directory">Browse directory →</Link>
         </div>
         <div className="dash-card">
           <div className="dash-card__label">Published Events</div>
           <div className="dash-card__num">{stats.upcomingEvents}</div>
-          <Link to="/events">View event programme →</Link>
+          <Link href="/events">View event programme →</Link>
         </div>
       </div>
       <div className="dash-card">

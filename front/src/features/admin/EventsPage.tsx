@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import { createAdminEvent, deleteAdminEvent, getAdminEvents } from "../../api/admin.api";
 import type { EventItem } from "../../api/admin.api";

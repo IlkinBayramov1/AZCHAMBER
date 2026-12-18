@@ -1,21 +1,28 @@
-import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { register as apiRegister } from "../../api/auth.api";
 import { useAuth } from "../../app/providers";
 import "../../styles/dashboard.css";
 
 export default function RegisterPage() {
   const { user, refreshUser } = useAuth();
-  const navigate = useNavigate();
+  const router = useRouter();
   const [companyName, setCompanyName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  if (user) {
-    return <Navigate to={user.role === "MEMBER" ? "/portal" : "/admin"} replace />;
-  }
+  useEffect(() => {
+    if (user) {
+      router.replace(user.role === "MEMBER" ? "/portal" : "/admin");
+    }
+  }, [user, router]);
+
+  if (user) return null;
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,7 +31,7 @@ export default function RegisterPage() {
     try {
       await apiRegister(email, password, companyName || undefined);
       await refreshUser();
-      navigate("/portal", { replace: true });
+      router.replace("/portal");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed.");
     } finally {
@@ -57,7 +64,7 @@ export default function RegisterPage() {
           </button>
         </form>
         <p className="auth-card__foot">
-          Already have an account? <Link to="/member-portal">Sign in</Link>
+          Already have an account? <Link href="/member-portal">Sign in</Link>
         </p>
       </div>
     </div>

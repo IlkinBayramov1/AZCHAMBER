@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import { getAdminNewsletter } from "../../api/admin.api";
 

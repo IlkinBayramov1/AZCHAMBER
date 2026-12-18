@@ -1,9 +1,13 @@
-FROM node:22-alpine
-
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci --omit=dev
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+COPY AzChamber.Api.csproj ./
+RUN dotnet restore
 COPY . .
+RUN dotnet publish -c Release -o /app/publish
 
+FROM mcr.microsoft.com/dotnet/aspnet:8.0
+WORKDIR /app
+COPY --from=build /app/publish .
 EXPOSE 4000
-CMD ["node", "server.js"]
+ENV ASPNETCORE_URLS=http://+:4000
+ENTRYPOINT ["dotnet", "AzChamber.Api.dll"]

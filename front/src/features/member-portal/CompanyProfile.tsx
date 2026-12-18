@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import { getPortalDashboard, updatePortalCompany } from "../../api/portal.api";
 

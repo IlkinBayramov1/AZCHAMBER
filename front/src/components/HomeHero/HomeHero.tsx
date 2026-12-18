@@ -1,5 +1,7 @@
+"use client";
+
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { IMG } from "../../data/images";
 import type { ImgKey } from "../../data/images";
 import { href } from "../../app/routes";
@@ -76,6 +78,8 @@ export default function HomeHero() {
             className={`hero-full__bg ${i === index ? "is-active" : ""}`}
             src={IMG[slide.img].src}
             alt={IMG[slide.img].alt}
+            loading={i === 0 ? "eager" : "lazy"}
+            decoding="async"
             fetchPriority={i === 0 ? "high" : "auto"}
           />
         ))}
@@ -89,7 +93,7 @@ export default function HomeHero() {
             <p className="hero-full__sub">{current.subtitle}</p>
             <div className="hero-full__action">
               <Link
-                to={href(current.ctaPath, current.ctaAnchor)}
+                href={href(current.ctaPath, current.ctaAnchor)}
                 className="hero-full__btn"
               >
                 {current.ctaLabel}
@@ -117,7 +121,7 @@ export default function HomeHero() {
         <div className="wrap">
           <div className="quick-dir__head">
             <h2 id="dir-title">What we do</h2>
-            <Link to={href("services")} className="link-arrow">
+            <Link href={href("services")} className="link-arrow">
               <span>All services</span>
               <Icon name="arrow" size={16} />
             </Link>
@@ -126,7 +130,7 @@ export default function HomeHero() {
           <ul className="quick-dir__grid">
             {QUICK_LINKS.map(([icon, title, desc, path, anchor]) => (
               <li key={title}>
-                <Link to={href(path, anchor)} className="quick-dir__item">
+                <Link href={href(path, anchor)} className="quick-dir__item">
                   <span className="quick-dir__icon" aria-hidden="true">
                     <Icon name={icon} size={20} />
                   </span>

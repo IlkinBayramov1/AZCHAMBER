@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import { getAdminSubmissions, provisionMemberFromSubmission, updateSubmissionStatus } from "../../api/admin.api";
 import type { SubmissionItem } from "../../api/admin.api";

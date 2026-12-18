@@ -1,7 +1,10 @@
+"use client";
+
 import Select from "../ui/Select";
 import { useEffect, useId, useRef, useState } from "react";
 import type React from "react";
-import { Link as RouterLink, useNavigate, useSearchParams } from "react-router-dom";
+import RouterLink from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { href } from "../../app/routes";
 import { IMG } from "../../data/images";
 import { slug } from "../../utils";
@@ -32,7 +35,7 @@ const inputType = (f: string) =>
 
 function LinkBtn({ link, cls = "link-arrow" }: { link: Link; cls?: string }) {
   return (
-    <RouterLink to={href(link[1], link[2])} className={cls}>
+    <RouterLink href={href(link[1], link[2])} className={cls}>
       <span>{link[0]}</span>
       <Icon name="arrow" size={16} />
     </RouterLink>
@@ -331,13 +334,13 @@ function Filter({
   cats: string[];
   items: { cat: string; title: string; text: string; meta?: string }[];
 }) {
-  const [searchParams] = useSearchParams();
+  const searchParams = useSearchParams();
   const [c, setC] = useState("All");
-  const [q, setQ] = useState(() => searchParams.get("q") ?? "");
+  const [q, setQ] = useState(() => searchParams?.get("q") ?? "");
 
   useEffect(() => {
-    const paramQ = searchParams.get("q");
-    if (paramQ !== null) setQ(paramQ);
+    const paramQ = searchParams?.get("q");
+    if (paramQ != null) setQ(paramQ);
   }, [searchParams]);
 
   const shown = items.filter(
@@ -408,7 +411,7 @@ function Tiers({
               <Points items={t.points} />
             </div>
             <RouterLink
-              to={`/apply?tier=${encodeURIComponent(t.name)}`}
+              href={`/apply?tier=${encodeURIComponent(t.name)}`}
               className="btn btn--secondary btn--sm tier__apply"
             >
               Apply<span className="visually-hidden"> for {t.name} membership</span>
@@ -447,9 +450,9 @@ type FormProps = {
 };
 
 export function Form({ fields, groups, required, cta, options, aside, extra, validate }: FormProps) {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { login } = useAuth();
-  const [searchParams] = useSearchParams();
+  const searchParams = useSearchParams();
   const uid = useId();
   const sets: [string, string[]][] = groups?.length ? groups : [["", fields]];
   const all = sets.flatMap(([, f]) => f);
@@ -471,7 +474,7 @@ export function Form({ fields, groups, required, cta, options, aside, extra, val
     if (!options) return;
     const picked: Record<string, string> = {};
     for (const f of all) {
-      const v = searchParams.get(slug(f)) ?? (/membership type/i.test(f) ? searchParams.get("tier") : null);
+      const v = searchParams?.get(slug(f)) ?? (/membership type/i.test(f) ? searchParams?.get("tier") : null);
       if (v && options[f]?.includes(v)) picked[f] = v;
     }
     if (Object.keys(picked).length) setValues((prev) => ({ ...prev, ...picked }));
@@ -506,7 +509,7 @@ export function Form({ fields, groups, required, cta, options, aside, extra, val
     try {
       if (isLoginForm) {
         const user = await login(values["Email"] ?? "", values["Password"] ?? "");
-        navigate(user.role === "ADMIN" || user.role === "COUNTRY_ADMIN" ? "/admin" : "/portal");
+        router.push(user.role === "ADMIN" || user.role === "COUNTRY_ADMIN" ? "/admin" : "/portal");
         return;
       }
       if (isNewsletter) {

@@ -1,7 +1,9 @@
+"use client";
+
 import Select from "../../components/ui/Select";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { IMG } from "../../data/images";
 import type { ImgKey } from "../../data/images";
 import { href } from "../../app/routes";
@@ -36,9 +38,6 @@ export default function PageLayout({
   const [active, setActive] = useState(sections[0]?.id ?? "");
 
   useEffect(() => {
-    document.title = hero
-      ? "AZCHAM | Azerbaijan Chamber of Commerce in Hungary"
-      : `${title} | AZCHAM`;
     setActive(sections[0]?.id ?? "");
   }, [title, hero]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -79,7 +78,7 @@ export default function PageLayout({
           <nav aria-label="Breadcrumb" className="breadcrumb">
             <ol>
               <li>
-                <Link to="/">Home</Link>
+                <Link href="/">Home</Link>
               </li>
               <li aria-current="page">{nav}</li>
             </ol>
@@ -126,7 +125,7 @@ export default function PageLayout({
             <p>
               The secretariat can advise on membership, services, trade missions and market entry.
             </p>
-            <Link to={href("contact")} className="help-box__link">
+            <Link href={href("contact")} className="help-box__link">
               <span>Contact us</span>
               <Icon name="arrow" size={16} />
             </Link>

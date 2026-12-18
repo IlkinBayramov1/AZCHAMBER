@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { ROUTES, FOOTER_NAV, href } from "../../app/routes";
 import { SITE } from "../../app/site";
 import "./Footer.css";
@@ -18,14 +18,14 @@ export default function Footer() {
     <footer className="site-footer">
       <div className="wrap site-footer__top">
         <div className="site-footer__about">
-          <Link to="/" className="site-footer__brand">
+          <Link href="/" className="site-footer__brand">
             <img className="site-footer__logo" src="/brand/azcham-logo-light.png" alt="AZCHAM, The Azerbaijan Chamber of Commerce in Hungary, home" width="960" height="329" loading="lazy" />
           </Link>
           <p className="site-footer__desc">
             An independent business association based in Budapest. We help Hungarian and Azerbaijani companies find
             partners, customers and investors in each other's markets.
           </p>
-          <Link to={href("contact")} className="site-footer__contact">
+          <Link href={href("contact")} className="site-footer__contact">
             Contact us
           </Link>
         </div>
@@ -36,7 +36,7 @@ export default function Footer() {
             <ul>
               {keys.map((k) => (
                 <li key={k}>
-                  <Link to={ROUTES[k].path}>{ROUTES[k].label}</Link>
+                  <Link href={ROUTES[k].path}>{ROUTES[k].label}</Link>
                 </li>
               ))}
             </ul>

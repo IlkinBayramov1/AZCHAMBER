@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { changePassword } from "../../api/auth.api";
 

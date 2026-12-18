@@ -1,5 +1,7 @@
+"use client";
+
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { getAdminOverview } from "../../api/admin.api";
 import type { AdminOverview } from "../../api/admin.api";
 
@@ -23,22 +25,22 @@ export default function AdminDashboard() {
         <div className="dash-card">
           <div className="dash-card__label">New Submissions</div>
           <div className="dash-card__num">{stats?.newSubmissions ?? 0}</div>
-          <Link to="/admin/submissions">Review ({stats?.submissions ?? 0} total) →</Link>
+          <Link href="/admin/submissions">Review ({stats?.submissions ?? 0} total) →</Link>
         </div>
         <div className="dash-card">
           <div className="dash-card__label">Registered Companies</div>
           <div className="dash-card__num">{stats?.companies ?? 0}</div>
-          <Link to="/admin/members">Manage companies →</Link>
+          <Link href="/admin/members">Manage companies →</Link>
         </div>
         <div className="dash-card">
           <div className="dash-card__label">Events</div>
           <div className="dash-card__num">{stats?.events ?? 0}</div>
-          <Link to="/admin/events">Manage events →</Link>
+          <Link href="/admin/events">Manage events →</Link>
         </div>
         <div className="dash-card">
           <div className="dash-card__label">Newsletter Subscribers</div>
           <div className="dash-card__num">{stats?.subscribers ?? 0}</div>
-          <Link to="/admin/newsletter">View list →</Link>
+          <Link href="/admin/newsletter">View list →</Link>
         </div>
       </div>
     </div>

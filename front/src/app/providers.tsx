@@ -1,3 +1,5 @@
+"use client";
+
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { adminLogin as apiAdminLogin, getMe, login as apiLogin, logout as apiLogout } from "../api/auth.api";

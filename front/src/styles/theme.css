@@ -44,8 +44,8 @@
   --info: #184e77;     --info-bg: #e7f0f7;
 
   /* ---------- Typography ---------- */
-  --font-body: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-body: var(--font-public-sans, "Public Sans"), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: var(--font-source-serif, "Source Serif 4"), Georgia, "Times New Roman", serif;
 
   /* Type ramp: size / line-height pairs */
   --text-xs: 13px;   --leading-xs: 20px;

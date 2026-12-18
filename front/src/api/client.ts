@@ -1,5 +1,5 @@
 /** Base API client configuration for connecting to back/. */
-export const API_BASE_URL = import.meta.env.VITE_API_URL ?? "/api/v1";
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "/api/v1";
 
 export class ApiError extends Error {
   status: number;

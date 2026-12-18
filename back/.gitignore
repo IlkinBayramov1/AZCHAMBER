@@ -1,7 +1,6 @@
-node_modules/
-.env
+bin/
+obj/
+.vs/
+appsettings.Development.json
 uploads/*
 !uploads/.gitkeep
-archives/*
-!archives/.gitkeep
-npm-debug.log*

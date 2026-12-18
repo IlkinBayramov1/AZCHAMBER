@@ -1,18 +1,27 @@
-import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "../../app/providers";
 import "../../styles/dashboard.css";
 
 export default function AdminLoginPage() {
   const { user, adminLogin } = useAuth();
-  const navigate = useNavigate();
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    if (user && (user.role === "ADMIN" || user.role === "COUNTRY_ADMIN")) {
+      router.replace("/admin");
+    }
+  }, [user, router]);
+
   if (user && (user.role === "ADMIN" || user.role === "COUNTRY_ADMIN")) {
-    return <Navigate to="/admin" replace />;
+    return null;
   }
 
   const onSubmit = async (e: React.FormEvent) => {
@@ -21,7 +30,7 @@ export default function AdminLoginPage() {
     setBusy(true);
     try {
       await adminLogin(email, password);
-      navigate("/admin", { replace: true });
+      router.replace("/admin");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign in failed.");
     } finally {
@@ -49,7 +58,7 @@ export default function AdminLoginPage() {
             {busy ? "Signing in…" : "Sign in to Admin Panel"}
           </button>
         </form>
-        <p className="auth-card__foot"><Link to="/">← Back to public website</Link></p>
+        <p className="auth-card__foot"><Link href="/">← Back to public website</Link></p>
       </div>
     </div>
   );

@@ -1,4 +1,6 @@
-import { useState } from "react";
+"use client";
+
+import { useEffect, useState } from "react";
 import Icon from "../ui/Icon";
 import "./Share.css";
 
@@ -25,7 +27,10 @@ const Brand = {
 /** "Share this …" row: LinkedIn, Facebook, X, email and copy link for the current page. */
 export default function Share({ title, heading = "Share this article" }: { title: string; heading?: string }) {
   const [copied, setCopied] = useState(false);
-  const url = window.location.href.split("#")[0];
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    setUrl(window.location.href.split("#")[0]);
+  }, []);
   const u = encodeURIComponent(url);
   const t = encodeURIComponent(title);
   const links = [

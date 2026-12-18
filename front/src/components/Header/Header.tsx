@@ -1,6 +1,9 @@
+"use client";
+
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { ROUTES, MAIN_NAV, MEGA, href } from "../../app/routes";
 import type { RouteKey } from "../../app/routes";
 import { useAuth } from "../../app/providers";
@@ -14,21 +17,13 @@ const LANGS = [
   { code: "AZ", html: "az", name: "Azərbaycanca" },
 ] as const;
 
-function readLang() {
-  try {
-    return localStorage.getItem("azc_lang") || "EN";
-  } catch {
-    return "EN";
-  }
-}
-
 function SearchForm({ id, onDone }: { id: string; onDone?: () => void }) {
-  const navigate = useNavigate();
+  const router = useRouter();
   const [q, setQ] = useState("");
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const term = q.trim();
-    navigate(term ? `${href("resources")}?q=${encodeURIComponent(term)}` : href("resources"));
+    router.push(term ? `${href("resources")}?q=${encodeURIComponent(term)}` : href("resources"));
     onDone?.();
   };
   return (
@@ -116,11 +111,20 @@ function LangMenu({ lang, onChange }: { lang: string; onChange: (code: string) =
 
 export default function Header() {
   const { user } = useAuth();
-  const { pathname } = useLocation();
+  const pathname = usePathname() ?? "/";
   const [menu, setMenu] = useState(false);
   const [mega, setMega] = useState<RouteKey | null>(null);
-  const [lang, setLang] = useState(readLang);
+  const [lang, setLang] = useState("EN");
   const navRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("azc_lang");
+      if (saved) setLang(saved);
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
   // Close menus on navigation
   useEffect(() => {
@@ -169,7 +173,7 @@ export default function Header() {
     <>
       <header className="masthead">
         <div className="wrap masthead__top">
-          <Link to="/" className="brand">
+          <Link href="/" className="brand">
             <img className="brand__logo" src="/brand/azcham-logo.png" alt="AZCHAM, The Azerbaijan Chamber of Commerce in Hungary, home" width="960" height="329" />
           </Link>
 
@@ -177,10 +181,10 @@ export default function Header() {
             <div className="masthead__search">
               <SearchForm id="search-desktop" />
             </div>
-            <Link to={account.to} className="masthead__login">
+            <Link href={account.to} className="masthead__login">
               {account.label}
             </Link>
-            <Link to={href("apply")} className="btn btn--primary btn--sm masthead__join">
+            <Link href={href("apply")} className="btn btn--primary btn--sm masthead__join">
               Apply for membership
             </Link>
             <button
@@ -206,9 +210,13 @@ export default function Header() {
                 const open = mega === k;
                 return (
                   <li key={k} className="primary-nav__item" onMouseEnter={() => setMega(panel ? k : null)}>
-                    <NavLink to={ROUTES[k].path} className="primary-nav__link">
+                    <Link
+                      href={ROUTES[k].path}
+                      className={`primary-nav__link${pathname === ROUTES[k].path || pathname.startsWith(`${ROUTES[k].path}/`) ? " active" : ""}`}
+                      aria-current={pathname === ROUTES[k].path ? "page" : undefined}
+                    >
                       {ROUTES[k].label}
-                    </NavLink>
+                    </Link>
                     {panel && (
                       <>
                         <button
@@ -226,14 +234,14 @@ export default function Header() {
                             <div className="mega__intro">
                               <h2 className="mega__title">{ROUTES[k].label}</h2>
                               <p>{panel.intro}</p>
-                              <Link to={ROUTES[k].path} className="mega__overview">
+                              <Link href={ROUTES[k].path} className="mega__overview">
                                 {ROUTES[k].label} overview
                               </Link>
                             </div>
                             <ul className="mega__links">
                               {panel.links.map(([label, page, anchor, desc]) => (
                                 <li key={label}>
-                                  <Link to={href(page, anchor || undefined)}>
+                                  <Link href={href(page, anchor || undefined)}>
                                     <span className="mega__link-title">{label}</span>
                                     <span className="mega__link-desc">{desc}</span>
                                   </Link>
@@ -280,20 +288,23 @@ export default function Header() {
             </div>
             <nav aria-label="Main">
               <ul className="mobile-menu__list">
-                {(Object.keys(ROUTES) as RouteKey[]).map((k) => (
-                  <li key={k}>
-                    <NavLink to={ROUTES[k].path} end={k === "home"}>
-                      {ROUTES[k].label}
-                    </NavLink>
-                  </li>
-                ))}
+                {(Object.keys(ROUTES) as RouteKey[]).map((k) => {
+                  const isActive = k === "home" ? pathname === "/" : pathname === ROUTES[k].path || pathname.startsWith(`${ROUTES[k].path}/`);
+                  return (
+                    <li key={k}>
+                      <Link href={ROUTES[k].path} className={isActive ? "active" : undefined} aria-current={isActive ? "page" : undefined}>
+                        {ROUTES[k].label}
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </nav>
             <div className="mobile-menu__actions">
-              <Link to={href("apply")} className="btn btn--primary btn--block">
+              <Link href={href("apply")} className="btn btn--primary btn--block">
                 Apply for membership
               </Link>
-              <Link to={account.to} className="btn btn--secondary btn--block">
+              <Link href={account.to} className="btn btn--secondary btn--block">
                 {account.label}
               </Link>
             </div>

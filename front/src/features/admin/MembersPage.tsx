@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import { getAdminCompanies, updateAdminCompany } from "../../api/admin.api";
 import type { AdminCompanyItem } from "../../api/admin.api";
