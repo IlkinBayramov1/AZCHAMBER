@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Building2, LayoutGrid, Settings, Users } from "lucide-react";
+import { Building2, CalendarDays, FileSpreadsheet, LayoutGrid, MessageSquarePlus, Newspaper, Settings, Tag, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "../../app/providers";
@@ -11,6 +11,11 @@ import "../../styles/dashboard.css";
 const NAV_ITEMS = [
   { to: "/portal", label: "Dashboard", icon: LayoutGrid, exact: true },
   { to: "/portal/company", label: "Company Profile", icon: Building2, exact: false },
+  { to: "/portal/insights", label: "Publish News", icon: Newspaper, exact: false },
+  { to: "/portal/tenders", label: "Tenders & RFPs", icon: FileSpreadsheet, exact: false },
+  { to: "/portal/events", label: "Promote Events", icon: CalendarDays, exact: false },
+  { to: "/portal/offers", label: "Member Deals", icon: Tag, exact: false },
+  { to: "/portal/inquiries", label: "Inquiry to Admin", icon: MessageSquarePlus, exact: false },
   { to: "/portal/directory", label: "Member Directory", icon: Users, exact: false },
   { to: "/portal/settings", label: "Account Settings", icon: Settings, exact: false },
 ];

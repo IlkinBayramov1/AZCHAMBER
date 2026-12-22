@@ -67,7 +67,7 @@ const blocks: Block[] = [
     ] },
 
 
-  { t: "accordion", tone: "grey", h: "Investor questions",
+  { t: "accordion", tone: "grey", h: "Investor questions", faqPage: "invest",
     items: [
       ["Does AZCHAM invest itself?", "No. AZCHAM gives information and makes introductions. It does not invest or manage funds."],
       ["Are projects checked?", "We look at projects before we pass them on, but this is not due diligence. Investors should still have their own advisers check every project."],

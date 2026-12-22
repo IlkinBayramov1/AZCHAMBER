@@ -57,7 +57,7 @@ const blocks: Block[] = [
     ] },
 
 
-  { t: "accordion", h: "Network questions",
+  { t: "accordion", h: "Network questions", faqPage: "country-network",
     items: [
       ["Where is AZCHAM's office?", "In Budapest. The address will be published on the Contact page."],
       ["Is there an office in Baku?", "Not yet. A contact point in Baku is planned. Until it opens, the Budapest office supports members in both countries."],

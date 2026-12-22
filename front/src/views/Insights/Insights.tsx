@@ -5,7 +5,10 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { href } from "../../app/routes";
 import { IMG } from "../../data/images";
-import { ARTICLES, ARTICLE_CATEGORIES } from "../../data/articles";
+import type { ImgKey } from "../../data/images";
+import { ARTICLE_CATEGORIES } from "../../data/articles";
+import { getPublicInsights } from "../../api/public.api";
+import type { PublicInsightItem } from "../../api/public.api";
 import Icon from "../../components/ui/Icon";
 import Select from "../../components/ui/Select";
 import PageMeta from "../../components/ui/PageMeta";
@@ -14,22 +17,35 @@ import "../Members/Members.css";
 import "./Insights.css";
 
 const ALL = "All";
-const NEWEST_FIRST = [...ARTICLES].sort((a, b) => b.date.localeCompare(a.date));
 
 export default function Insights() {
   const router = useRouter();
   const pathname = usePathname() ?? "/insights";
   const params = useSearchParams();
+  const [articles, setArticles] = useState<PublicInsightItem[] | null>(null);
   const [query, setQuery] = useState(params?.get("q") ?? "");
   const fromUrl = params?.get("category") ?? null;
   const [category, setCategory] = useState(
     fromUrl && ARTICLE_CATEGORIES.some((c) => c === fromUrl) ? fromUrl : ALL
   );
 
-  // Follow the address when it changes while this page is open (e.g. a menu link).
   useEffect(() => {
     setCategory(fromUrl && ARTICLE_CATEGORIES.some((c) => c === fromUrl) ? fromUrl : ALL);
   }, [fromUrl]);
+
+  useEffect(() => {
+    let active = true;
+    getPublicInsights()
+      .then((res) => {
+        if (active) setArticles(res.articles);
+      })
+      .catch(() => {
+        if (active) setArticles([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const pickCategory = (c: string) => {
     setCategory(c);
@@ -41,11 +57,12 @@ export default function Insights() {
   };
 
   const list = useMemo(() => {
+    if (!articles) return [] as PublicInsightItem[];
     const q = query.trim().toLowerCase();
-    return NEWEST_FIRST.filter(
-      (a) => (category === ALL || a.category === category) && (!q || a.title.toLowerCase().includes(q))
-    );
-  }, [query, category]);
+    return articles
+      .filter((a) => (category === ALL || a.category === category) && (!q || a.title.toLowerCase().includes(q)))
+      .sort((a, b) => b.date.localeCompare(a.date));
+  }, [articles, query, category]);
 
   return (
     <div className="page page--insights">
@@ -76,19 +93,26 @@ export default function Insights() {
 
         <p className="visually-hidden" aria-live="polite">{list.length} articles shown</p>
 
-        {list.length ? (
+        {articles === null ? (
+          <p className="members-empty">Loading articles…</p>
+        ) : !articles.length ? (
+          <p className="members-empty">No published articles yet.</p>
+        ) : list.length ? (
           <ul className="news-grid" key={category}>
-            {list.map((a, i) => (
-              <li key={a.slug} className="news-card" style={{ ["--i" as string]: Math.min(i, 12) }}>
-                <Link href={`${href("insights")}/${a.slug}`}>
-                  <span className="news-card__media">
-                    <img src={IMG[a.image].src} alt="" loading="lazy" decoding="async" />
-                  </span>
-                  <time dateTime={a.date}>{formatDate(a.date)}</time>
-                  <h2>{a.title}</h2>
-                </Link>
-              </li>
-            ))}
+            {list.map((a, i) => {
+              const coverSrc = a.coverImageUrl || (IMG[a.imageKey as ImgKey] ?? IMG.conference).src;
+              return (
+                <li key={a.id} className="news-card" style={{ ["--i" as string]: Math.min(i, 12) }}>
+                  <Link href={`${href("insights")}/${a.slug}`}>
+                    <span className="news-card__media">
+                      <img src={coverSrc} alt="" loading="lazy" decoding="async" />
+                    </span>
+                    <time dateTime={a.date}>{formatDate(a.date)}</time>
+                    <h2>{a.title}</h2>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         ) : (
           <p className="members-empty">No articles found.</p>

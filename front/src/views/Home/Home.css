@@ -333,6 +333,20 @@
   mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
 }
 .home-logos__viewport:active { cursor: grabbing; }
+.home-logos.is-static .home-logos__viewport {
+  cursor: default;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.home-logos.is-static .home-logos__track {
+  width: 100%;
+  justify-content: center;
+}
+.home-logos.is-static .home-logos__list {
+  flex-wrap: wrap;
+  justify-content: center;
+  padding-right: 0;
+}
 .home-logos__track {
   display: flex;
   width: max-content;
@@ -391,5 +405,14 @@
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+}
+.home-logo__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--navy-800);
+  text-align: center;
 }
 

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { href } from "../../app/routes";
 import { submitForm } from "../../api/forms.api";
+import { getPublicMembershipPlans } from "../../api/public.api";
 import { COUNTRIES } from "../../data/countries";
 import Icon from "../../components/ui/Icon";
 import type { IconName } from "../../components/ui/Icon";
@@ -16,13 +17,14 @@ import "./Apply.css";
 
 /* ---------- Options ---------- */
 
-const TIERS: { name: string; icon: IconName; for: string }[] = [
+const DEFAULT_TIERS: { name: string; icon: IconName; for: string }[] = [
   { name: "Individual", icon: "users", for: "Entrepreneurs, consultants and specialists" },
   { name: "SME", icon: "briefcase", for: "Small and medium-sized businesses" },
   { name: "Corporate", icon: "building", for: "Medium-sized and large companies" },
   { name: "International", icon: "globe", for: "Companies from other countries active in Hungary or Azerbaijan" },
   { name: "Institutional", icon: "handshake", for: "Associations, universities and institutions" },
 ];
+const PLAN_ICONS = new Set<string>(["users", "briefcase", "building", "globe", "handshake", "shield", "network", "chart", "book", "scale"]);
 const TITLES = s("Mr.|Ms.|Mrs.|Dr.");
 const INDUSTRIES = s("Energy & renewables|Oil & gas services|Agriculture & food|Water management|Pharmaceuticals & healthcare|ICT|Logistics & transport|Construction & engineering|Manufacturing & machinery|Education|Tourism|Finance|Professional services|Other");
 const SIZES = s("1–9 employees|10–49 employees|50–249 employees|250+ employees");
@@ -64,17 +66,37 @@ export default function Apply() {
   const params = useSearchParams();
   const fromLink = params?.get("tier") ?? "";
 
+  const [tiers, setTiers] = useState(DEFAULT_TIERS);
   const [values, setValues] = useState<Values>(() =>
-    TIERS.some((t) => t.name === fromLink) ? { "Membership category": fromLink } : ({} as Values)
+    DEFAULT_TIERS.some((t) => t.name === fromLink) ? { "Membership category": fromLink } : ({} as Values)
   );
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     const draft = loadDraft();
-    if (TIERS.some((t) => t.name === fromLink)) draft["Membership category"] = fromLink;
+    if (DEFAULT_TIERS.some((t) => t.name === fromLink)) draft["Membership category"] = fromLink;
     if (Object.keys(draft).length) setValues((prev) => ({ ...draft, ...prev }));
     setHydrated(true);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    let active = true;
+    getPublicMembershipPlans()
+      .then((res) => {
+        if (!active || !res.plans.length) return;
+        setTiers(
+          res.plans.map((p) => ({
+            name: p.name,
+            icon: (PLAN_ICONS.has(p.iconName) ? p.iconName : "briefcase") as IconName,
+            for: p.tag || p.audience,
+          }))
+        );
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
   const [files, setFiles] = useState<Record<string, File | undefined>>({});
   const [fileErrors, setFileErrors] = useState<Record<string, string>>({});
   const [step, setStep] = useState(0);
@@ -98,8 +120,10 @@ export default function Apply() {
 
   // A new ?tier= link while on the page updates the category
   useEffect(() => {
-    if (TIERS.some((t) => t.name === fromLink)) setValues((v) => ({ ...v, "Membership category": fromLink }));
-  }, [fromLink]);
+    if (fromLink && tiers.some((t) => t.name === fromLink)) {
+      setValues((v) => ({ ...v, "Membership category": fromLink }));
+    }
+  }, [fromLink, tiers]);
 
   // On step change: bring the progress bar into view and move focus to the step heading
   useEffect(() => {
@@ -148,12 +172,26 @@ export default function Apply() {
     try {
       const payload: Values = {};
       for (const [k, val] of Object.entries(values)) if (val) payload[k] = val;
-      const attached = later ? [] : (Object.values(files).filter(Boolean) as File[]);
-      await submitForm("membership", payload, attached);
+      const attached: File[] = [];
+      const roles: string[] = [];
+      if (!later) {
+        for (const u of UPLOADS) {
+          const picked = files[u.key];
+          if (picked) {
+            attached.push(picked);
+            roles.push(u.key);
+          }
+        }
+      }
+      await submitForm("membership", payload, attached, roles);
       sessionStorage.removeItem(DRAFT_KEY);
       setDone(true);
-    } catch {
-      setError("We could not send your application right now. Your answers are kept on this page; please try again in a few minutes.");
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : "We could not send your application right now. Your answers are kept on this page; please try again in a few minutes."
+      );
     } finally {
       setBusy(false);
     }
@@ -341,7 +379,7 @@ export default function Apply() {
               Choose the category that fits your organisation. <Link href={href("membership", "compare-categories")}>Compare categories</Link>
             </p>
             <div className="apply__tile-grid" role="radiogroup" aria-label="Membership category">
-              {TIERS.map((t) => {
+              {tiers.map((t) => {
                 const on = v("Membership category") === t.name;
                 return (
                   <label key={t.name} className={`apply__tile ${on ? "is-picked" : ""}`}>
@@ -439,9 +477,9 @@ export default function Apply() {
             <span className="apply__done-icon" aria-hidden="true"><Icon name="check" size={28} /></span>
             <h2 ref={heading} tabIndex={-1}>Application received</h2>
             <p>
-              Thank you. We have received the application for <b>{v("Company name") || "your organisation"}</b> and will send a
-              confirmation to {v("Contact person – Email") || "the contact person"}.
-              {later && " Please send the documents when they are ready; the review starts once we have them."}
+              Thank you. We have received the application for <b>{v("Company name") || "your organisation"}</b>. Once our secretariat reviews and approves it, we will send a password setup link to{" "}
+              <b>{v("Company email") || v("Contact person – Email") || "your registered email address"}</b> so you can activate your Member Portal account.
+              {later && " Please send the remaining documents when ready; review starts once we receive them."}
             </p>
             <div className="btn-row">
               <Link href="/" className="btn btn--primary">Back to home</Link>

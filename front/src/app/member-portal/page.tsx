@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import MemberPortal from "../../views/MemberPortal/MemberPortal";
 
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function MemberLoginPage() {
-  return <MemberPortal />;
+  return (
+    <Suspense fallback={null}>
+      <MemberPortal />
+    </Suspense>
+  );
 }

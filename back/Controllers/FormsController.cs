@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using AzChamber.Api.Data;
 using AzChamber.Api.DTOs;
 using AzChamber.Api.Middlewares;
@@ -58,6 +59,22 @@ public sealed class FormsController(AppDbContext db, FileStorageService storage)
             }
 
             filePaths = await storage.SaveFilesAsync(form.Files, ct);
+            var fileRoles = form["fileRoles"].ToArray();
+            if (filePaths.Count > 0 && fileRoles.Length == filePaths.Count)
+            {
+                var payloadObj = JsonNode.Parse(payloadJson)?.AsObject() ?? new JsonObject();
+                var roleMap = new JsonObject();
+                for (var i = 0; i < filePaths.Count; i++)
+                {
+                    var role = fileRoles[i]?.Trim();
+                    if (!string.IsNullOrWhiteSpace(role))
+                    {
+                        roleMap[role] = filePaths[i];
+                    }
+                }
+                payloadObj["_fileRoles"] = roleMap;
+                payloadJson = payloadObj.ToJsonString();
+            }
         }
         else
         {
@@ -85,6 +102,15 @@ public sealed class FormsController(AppDbContext db, FileStorageService storage)
         }
 
         var category = CategoryMap.GetValueOrDefault(rawCategory?.Trim() ?? "general", SubmissionCategory.GENERAL);
+
+        if (category == SubmissionCategory.CONTACT)
+        {
+            ValidateContactPayload(payloadJson);
+        }
+        else if (category == SubmissionCategory.MEMBERSHIP)
+        {
+            ValidateMembershipPayload(payloadJson);
+        }
 
         var record = new FormSubmission
         {
@@ -122,5 +148,74 @@ public sealed class FormsController(AppDbContext db, FileStorageService storage)
 
         await db.SaveChangesAsync(ct);
         return StatusCode(201, new { ok = true, message = "Subscribed to AZCHAM business updates." });
+    }
+
+    private static void ValidateContactPayload(string payloadJson)
+    {
+        using var doc = JsonDocument.Parse(payloadJson);
+        if (doc.RootElement.ValueKind != JsonValueKind.Object)
+        {
+            throw new AppException(400, "Invalid contact submission.");
+        }
+
+        string? email = null;
+        string? message = null;
+        foreach (var prop in doc.RootElement.EnumerateObject())
+        {
+            if (prop.Name.Contains("email", StringComparison.OrdinalIgnoreCase) && prop.Value.ValueKind == JsonValueKind.String)
+            {
+                email = prop.Value.GetString()?.Trim();
+            }
+            else if (prop.Name.Contains("message", StringComparison.OrdinalIgnoreCase) && prop.Value.ValueKind == JsonValueKind.String)
+            {
+                message = prop.Value.GetString()?.Trim();
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(email) || !email.Contains('@'))
+        {
+            throw new AppException(400, "Please provide a valid email address.");
+        }
+        if (string.IsNullOrWhiteSpace(message))
+        {
+            throw new AppException(400, "Please enter your message.");
+        }
+    }
+
+    private static void ValidateMembershipPayload(string payloadJson)
+    {
+        using var doc = JsonDocument.Parse(payloadJson);
+        if (doc.RootElement.ValueKind != JsonValueKind.Object)
+        {
+            throw new AppException(400, "Invalid membership application payload.");
+        }
+
+        string? companyName = null;
+        string? email = null;
+        foreach (var prop in doc.RootElement.EnumerateObject())
+        {
+            if (prop.Value.ValueKind != JsonValueKind.String) continue;
+            var val = prop.Value.GetString()?.Trim();
+            if (string.IsNullOrWhiteSpace(val)) continue;
+
+            if (string.Equals(prop.Name, "Company name", StringComparison.OrdinalIgnoreCase)
+                || prop.Name.Contains("organisation name", StringComparison.OrdinalIgnoreCase))
+            {
+                companyName = val;
+            }
+            if (email is null && prop.Name.Contains("email", StringComparison.OrdinalIgnoreCase) && val.Contains('@'))
+            {
+                email = val;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(companyName))
+        {
+            throw new AppException(400, "Company name is required for membership applications.");
+        }
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            throw new AppException(400, "A valid company or contact email address is required.");
+        }
     }
 }

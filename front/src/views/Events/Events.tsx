@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { EVENTS, EVENT_TYPES, isUpcoming, mapApiEvent, todayIso } from "../../data/events";
+import { EVENT_TYPES, isUpcoming, mapApiEvent, todayIso } from "../../data/events";
 import type { ChamberEvent } from "../../data/events";
 import { getPublicEvents } from "../../api/public.api";
 import Icon from "../../components/ui/Icon";
@@ -11,6 +11,7 @@ import Select from "../../components/ui/Select";
 import PageMeta from "../../components/ui/PageMeta";
 import EventCalendar from "./EventCalendar";
 import EventCard from "../../components/EventCard/EventCard";
+import BlockView from "../../components/Blocks/Blocks";
 import "../Members/Members.css";
 import "../Insights/Insights.css";
 import "./Events.css";
@@ -27,7 +28,9 @@ export default function Events() {
   const router = useRouter();
   const pathname = usePathname() ?? "/events";
   const params = useSearchParams();
-  const [dynamicEvents, setDynamicEvents] = useState<ChamberEvent[]>([]);
+  const [events, setEvents] = useState<ChamberEvent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [query, setQuery] = useState(params?.get("q") ?? "");
   const typeParam = params?.get("type") ?? null;
   const viewParam = params?.get("view") ?? null;
@@ -35,9 +38,22 @@ export default function Events() {
   const view: View = VIEWS.some((v) => v.id === viewParam) ? (viewParam as View) : "upcoming";
 
   useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError("");
     getPublicEvents()
-      .then((res) => setDynamicEvents(res.events.map(mapApiEvent)))
-      .catch(() => undefined);
+      .then((res) => {
+        if (active) setEvents(res.events.map(mapApiEvent));
+      })
+      .catch(() => {
+        if (active) setError("Could not load events right now.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -58,13 +74,14 @@ export default function Events() {
   const pickView = (v: View) => setParam("view", v === "upcoming" ? null : v);
 
   const today = todayIso();
-  const allEvents = useMemo(() => [...dynamicEvents, ...EVENTS], [dynamicEvents]);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return allEvents.filter(
-      (e) => (type === ALL || e.type === type) && (!q || `${e.title} ${e.city}`.toLowerCase().includes(q))
+    return events.filter(
+      (e) =>
+        (type === ALL || e.type === type)
+        && (!q || `${e.title} ${e.city} ${e.venue ?? ""}`.toLowerCase().includes(q))
     );
-  }, [allEvents, query, type]);
+  }, [events, query, type]);
   const upcoming = filtered.filter((e) => isUpcoming(e, today)).sort((a, b) => a.date.localeCompare(b.date));
   const past = filtered.filter((e) => !isUpcoming(e, today)).sort((a, b) => b.date.localeCompare(a.date));
   const count = (v: View) => (v === "upcoming" ? upcoming.length : v === "past" ? past.length : null);
@@ -130,7 +147,10 @@ export default function Events() {
         </div>
 
         <div id="events-panel" role="tabpanel" aria-labelledby={`events-tab-${view}`}>
-          {view === "calendar" ? (
+          {error && <p className="members-empty" role="alert">{error}</p>}
+          {loading ? (
+            <p className="members-empty">Loading events…</p>
+          ) : view === "calendar" ? (
             <EventCalendar events={filtered} />
           ) : list.length ? (
             <ul className="news-grid" key={`${view}|${type}`}>
@@ -143,6 +163,7 @@ export default function Events() {
           )}
         </div>
       </div>
+      <BlockView b={{ t: "accordion", tone: "grey", h: "Event questions", faqPage: "events", items: [] }} />
     </div>
   );
 }

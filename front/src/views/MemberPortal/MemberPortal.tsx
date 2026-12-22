@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "../../app/providers";
 import { href } from "../../app/routes";
 import { IMG } from "../../data/images";
@@ -15,8 +15,9 @@ import "./MemberPortal.css";
 export default function MemberPortal() {
   const { user, login } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const uid = useId();
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => searchParams?.get("email") ?? "");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);

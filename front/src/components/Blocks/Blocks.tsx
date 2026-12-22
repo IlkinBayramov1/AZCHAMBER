@@ -7,9 +7,11 @@ import RouterLink from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { href } from "../../app/routes";
 import { IMG } from "../../data/images";
-import { slug } from "../../utils";
+import { formatDate, slug } from "../../utils";
 import { submitForm, submitNewsletter } from "../../api/forms.api";
 import type { FormCategory } from "../../api/forms.api";
+import { getPublicDocuments, getPublicFaqs, getPublicMembershipPlans, getPublicPartners, getPublicServices } from "../../api/public.api";
+import type { PublicDocumentItem, PublicPartnerItem } from "../../api/public.api";
 import { useAuth } from "../../app/providers";
 import type { Block, Card, Link, Panel } from "../../types";
 import Icon from "../ui/Icon";
@@ -180,18 +182,47 @@ function Tabs({ items }: { items: Panel[] }) {
   );
 }
 
-function Explorer({ items }: { items: Panel[] }) {
+function Explorer({ items, dynamicServices }: { items: Panel[]; dynamicServices?: boolean }) {
+  const [list, setList] = useState(items);
   const [i, setI] = useState(0);
   const uid = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  if (!items.length) return null;
-  const p = items[i] ?? items[0];
+
+  useEffect(() => {
+    if (!dynamicServices) return;
+    let active = true;
+    getPublicServices()
+      .then((res) => {
+        if (!active) return;
+        setList(
+          res.services.map((s) => ({
+            label: s.label,
+            title: s.title,
+            tag: s.tag ?? undefined,
+            text: s.description,
+            points: s.points,
+            link: [s.ctaLabel, s.ctaHref],
+          }))
+        );
+        setI(0);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [dynamicServices]);
+
+  if (!list.length) {
+    return dynamicServices ? <p className="note">No published services are available at this time.</p> : null;
+  }
+  const safeIndex = Math.min(i, list.length - 1);
+  const p = list[safeIndex] ?? list[0];
 
   const onKey = (e: React.KeyboardEvent) => {
-    const last = items.length - 1;
+    const last = list.length - 1;
     const next =
-      e.key === "ArrowDown" ? (i === last ? 0 : i + 1)
-      : e.key === "ArrowUp" ? (i === 0 ? last : i - 1)
+      e.key === "ArrowDown" ? (safeIndex === last ? 0 : safeIndex + 1)
+      : e.key === "ArrowUp" ? (safeIndex === 0 ? last : safeIndex - 1)
       : e.key === "Home" ? 0
       : e.key === "End" ? last
       : null;
@@ -209,23 +240,23 @@ function Explorer({ items }: { items: Panel[] }) {
           <label htmlFor={`${uid}-select`} className="field__label">Select an item</label>
           <Select
             id={`${uid}-select`}
-            value={String(i)}
+            value={String(safeIndex)}
             onChange={(v) => setI(Number(v))}
-            options={items.map((t, n) => ({ value: String(n), label: t.label }))}
+            options={list.map((t, n) => ({ value: String(n), label: t.label }))}
           />
         </div>
 
         <div className="explorer__list" role="tablist" aria-orientation="vertical" onKeyDown={onKey}>
-          {items.map((t, n) => (
+          {list.map((t, n) => (
             <button
               key={t.label}
               ref={(el) => { refs.current[n] = el; }}
               type="button"
               role="tab"
               id={`${uid}-tab-${n}`}
-              aria-selected={n === i}
+              aria-selected={n === safeIndex}
               aria-controls={`${uid}-panel`}
-              tabIndex={n === i ? 0 : -1}
+              tabIndex={n === safeIndex ? 0 : -1}
               onClick={() => setI(n)}
             >
               {t.label}
@@ -233,7 +264,7 @@ function Explorer({ items }: { items: Panel[] }) {
           ))}
         </div>
 
-        <div id={`${uid}-panel`} className="explorer__panel" role="tabpanel" aria-labelledby={`${uid}-tab-${i}`}>
+        <div id={`${uid}-panel`} className="explorer__panel" role="tabpanel" aria-labelledby={`${uid}-tab-${safeIndex}`}>
           {p.img && <img className="explorer__img" src={IMG[p.img].src} alt={IMG[p.img].alt} loading="lazy" />}
           <div className="explorer__body">
             {p.tag && <span className="tag">{p.tag}</span>}
@@ -248,13 +279,13 @@ function Explorer({ items }: { items: Panel[] }) {
   );
 }
 
-function Accordion({ items }: { items: [string, string][] }) {
+function AccordionList({ list }: { list: [string, string][] }) {
   const [open, setOpen] = useState<number | null>(null);
   const uid = useId();
   return (
     <div className="accordion">
-      {items.map(([q, a], n) => (
-        <div key={q} className={`acc ${open === n ? "is-open" : ""}`}>
+      {list.map(([q, a], n) => (
+        <div key={`${q}-${n}`} className={`acc ${open === n ? "is-open" : ""}`}>
           <h3 className="acc__heading">
             <button
               type="button"
@@ -275,6 +306,46 @@ function Accordion({ items }: { items: [string, string][] }) {
         </div>
       ))}
     </div>
+  );
+}
+
+function AccordionSection({ b, contained }: { b: Extract<Block, { t: "accordion" }>; contained: boolean }) {
+  const [list, setList] = useState<[string, string][]>(b.items);
+  const id = b.h ? slug(b.h) : undefined;
+  const wrap = (children: React.ReactNode) => (contained ? children : <div className="wrap">{children}</div>);
+
+  useEffect(() => {
+    if (!b.faqPage) return;
+    let active = true;
+    getPublicFaqs(b.faqPage)
+      .then((res) => {
+        if (!active) return;
+        setList(res.faqs.map((f) => [f.question, f.answer]));
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [b.faqPage]);
+
+  if (!list.length) return null;
+
+  return (
+    <section id={id} className={`section tone-${b.tone ?? "white"} ${contained ? "section--contained" : ""}`}>
+      {wrap(
+        <>
+          {b.h && (
+            <div className="section__head">
+              <div>
+                <h2 className="section__title">{b.h}</h2>
+                {b.d && <p className="section__intro">{b.d}</p>}
+              </div>
+            </div>
+          )}
+          <AccordionList list={list} />
+        </>
+      )}
+    </section>
   );
 }
 
@@ -393,32 +464,64 @@ function Filter({
 function Tiers({
   items,
   note,
+  dynamic,
 }: {
-  items: { name: string; tag: string; for: string; points: string[]; featured?: boolean }[];
+  items: { name: string; tag: string; for: string; points: string[]; featured?: boolean; priceLabel?: string }[];
   note?: string;
+  dynamic?: boolean;
 }) {
+  const [list, setList] = useState(items);
+
+  useEffect(() => {
+    if (!dynamic) return;
+    let active = true;
+    getPublicMembershipPlans()
+      .then((res) => {
+        if (!active) return;
+        setList(
+          res.plans.map((p) => ({
+            name: p.name,
+            tag: p.tag,
+            for: p.audience,
+            points: p.benefits,
+            featured: p.featured,
+            priceLabel: p.priceLabel ?? undefined,
+          }))
+        );
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [dynamic]);
+
   return (
     <>
-      <ul className="tiers">
-        {items.map((t) => (
-          <li key={t.name} className="tier">
-            <div className="tier__head">
-              <h3>{t.name}</h3>
-              <span className="tier__tag">{t.tag}</span>
-            </div>
-            <div className="tier__body">
-              <p className="tier__for">{t.for}</p>
-              <Points items={t.points} />
-            </div>
-            <RouterLink
-              href={`/apply?tier=${encodeURIComponent(t.name)}`}
-              className="btn btn--secondary btn--sm tier__apply"
-            >
-              Apply<span className="visually-hidden"> for {t.name} membership</span>
-            </RouterLink>
-          </li>
-        ))}
-      </ul>
+      {list.length ? (
+        <ul className="tiers">
+          {list.map((t) => (
+            <li key={t.name} className={`tier${t.featured ? " tier--featured" : ""}`}>
+              <div className="tier__head">
+                <h3>{t.name}</h3>
+                <span className="tier__tag">{t.tag}</span>
+                {t.priceLabel && <span className="tier__price">{t.priceLabel}</span>}
+              </div>
+              <div className="tier__body">
+                <p className="tier__for">{t.for}</p>
+                <Points items={t.points} />
+              </div>
+              <RouterLink
+                href={`/apply?tier=${encodeURIComponent(t.name)}`}
+                className="btn btn--secondary btn--sm tier__apply"
+              >
+                Apply<span className="visually-hidden"> for {t.name} membership</span>
+              </RouterLink>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="note">No membership plans are published at this time.</p>
+      )}
       {note && <p className="note">{note}</p>}
     </>
   );
@@ -622,6 +725,187 @@ export function Form({ fields, groups, required, cta, options, aside, extra, val
   );
 }
 
+function formatDocMeta(category?: string, bytes?: number) {
+  const size =
+    bytes && bytes > 0
+      ? bytes < 1024 * 1024
+        ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+        : `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+      : null;
+  return [category, size ?? "PDF"].filter(Boolean).join(" · ");
+}
+
+function DocumentsList({ items, note }: { items: string[]; note?: string }) {
+  const [remoteDocs, setRemoteDocs] = useState<PublicDocumentItem[] | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    getPublicDocuments()
+      .then((res) => {
+        if (!active) return;
+        setRemoteDocs(res.documents);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const docs =
+    remoteDocs !== null
+      ? remoteDocs.map((d) => ({
+          key: d.id,
+          title: d.title,
+          href: d.downloadUrl || "#",
+          fileName: d.fileName,
+          meta: formatDocMeta(d.category, d.fileSizeBytes),
+        }))
+      : items.map((x) => ({
+          key: x,
+          title: x,
+          href: `/documents/${slug(x)}.pdf`,
+          fileName: `AZCHAM - ${x}.pdf`,
+          meta: "PDF",
+        }));
+
+  return (
+    <>
+      {docs.length ? (
+        <ul className="docs">
+          {docs.map((doc) => (
+            <li key={doc.key}>
+              <a href={doc.href} download={doc.fileName} className="doc">
+                <span className="doc__icon" aria-hidden="true">
+                  <Icon name="doc" size={20} />
+                </span>
+                <span className="doc__name">{doc.title}</span>
+                <span className="doc__meta">{doc.meta}</span>
+                <Icon name="download" size={18} className="doc__dl" />
+                <span className="visually-hidden"> (download PDF)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="note">No published documents are available at this time.</p>
+      )}
+      {note && <p className="note">{note}</p>}
+    </>
+  );
+}
+
+function partnerInitials(name: string) {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() ?? "")
+      .join("") || "AZ"
+  );
+}
+
+function PartnersList({ emptyText, link }: { emptyText?: string; link?: Link }) {
+  const [partners, setPartners] = useState<PublicPartnerItem[] | null>(null);
+  const [activeCat, setActiveCat] = useState("All");
+
+  useEffect(() => {
+    let active = true;
+    getPublicPartners()
+      .then((res) => {
+        if (active) setPartners(res.partners);
+      })
+      .catch(() => {
+        if (active) setPartners([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (partners === null) {
+    return <p className="note">Loading confirmed partners…</p>;
+  }
+
+  if (!partners.length) {
+    return (
+      <div className="partners-empty">
+        <p>
+          {emptyText ??
+            "No confirmed partners are listed yet. Once cooperation agreements are signed, partner organisations will appear here."}
+        </p>
+        {link && <LinkBtn link={link} cls="btn btn--secondary" />}
+      </div>
+    );
+  }
+
+  const cats = Array.from(new Set(partners.map((p) => p.category)));
+  const filtered = activeCat === "All" ? partners : partners.filter((p) => p.category === activeCat);
+
+  return (
+    <>
+      {cats.length > 1 && (
+        <div className="filter__bar partners__bar">
+          <div className="chips" role="tablist" aria-label="Filter partners by category">
+            {["All", ...cats].map((c) => (
+              <button
+                key={c}
+                type="button"
+                role="tab"
+                aria-selected={activeCat === c}
+                className={activeCat === c ? "is-active" : undefined}
+                onClick={() => setActiveCat(c)}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="partners-grid">
+        {filtered.map((p) => {
+          const signed =
+            p.signedDate && /^\d{4}-\d{2}-\d{2}$/.test(p.signedDate) ? formatDate(p.signedDate) : p.signedDate;
+          const meta = [p.country, p.agreementType, signed ? `Signed ${signed}` : null].filter(Boolean).join(" · ");
+          return (
+            <article key={p.id} className="partner-card">
+              <div className="partner-card__head">
+                {p.logoUrl ? (
+                  <div className="partner-card__logo">
+                    <img src={p.logoUrl} alt={`${p.name} logo`} loading="lazy" decoding="async" />
+                  </div>
+                ) : (
+                  <div className="partner-card__monogram" aria-hidden="true">
+                    {partnerInitials(p.name)}
+                  </div>
+                )}
+                <div className="partner-card__title">
+                  <span className="tag">{p.category}</span>
+                  <h3>{p.name}</h3>
+                </div>
+              </div>
+              {meta && <p className="partner-card__meta">{meta}</p>}
+              {p.description && <p className="partner-card__desc">{p.description}</p>}
+              {p.website && (
+                <a
+                  href={p.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-arrow partner-card__link"
+                >
+                  <span>Visit website</span>
+                  <Icon name="arrow" size={16} />
+                </a>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
 function Body({ b }: { b: Block }) {
   switch (b.t) {
     case "intro":
@@ -657,15 +941,17 @@ function Body({ b }: { b: Block }) {
     case "tabs":
       return <Tabs items={b.items} />;
     case "explorer":
-      return <Explorer items={b.items} />;
+      return <Explorer items={b.items} dynamicServices={b.dynamicServices} />;
     case "accordion":
-      return <Accordion items={b.items} />;
+      return <AccordionList list={b.items} />;
     case "process":
       return <Process items={b.items} />;
     case "filter":
       return <Filter cats={b.cats} items={b.items} />;
+    case "partners":
+      return <PartnersList emptyText={b.emptyText} link={b.link} />;
     case "tiers":
-      return <Tiers items={b.items} note={b.note} />;
+      return <Tiers items={b.items} note={b.note} dynamic={b.dynamic} />;
     case "form":
       return (
         <Form
@@ -712,27 +998,7 @@ function Body({ b }: { b: Block }) {
         </>
       );
     case "list":
-      if (b.files)
-        return (
-          <>
-            <ul className="docs">
-              {b.items.map((x) => (
-                <li key={x}>
-                  <a href={`/documents/${slug(x)}.pdf`} download={`AZCHAM - ${x}.pdf`} className="doc">
-                    <span className="doc__icon" aria-hidden="true">
-                      <Icon name="doc" size={20} />
-                    </span>
-                    <span className="doc__name">{x}</span>
-                    <span className="doc__meta">PDF</span>
-                    <Icon name="download" size={18} className="doc__dl" />
-                    <span className="visually-hidden"> (download PDF)</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-            {b.note && <p className="note">{b.note}</p>}
-          </>
-        );
+      if (b.files) return <DocumentsList items={b.items} note={b.note} />;
       return (
         <>
           <ul className="list">
@@ -867,6 +1133,8 @@ export default function BlockView({
     contained ? children : <div className="wrap">{children}</div>;
 
   if (b.t === "marquee") return null;
+
+  if (b.t === "accordion") return <AccordionSection b={b} contained={contained} />;
 
   if (b.t === "feature")
     return (

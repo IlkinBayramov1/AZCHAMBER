@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Building2, CalendarDays, ChartLine, FileText, Mail } from "lucide-react";
+import { Briefcase, Building2, CalendarDays, ChartLine, FileSpreadsheet, FileText, FolderOpen, Handshake, HelpCircle, Images, Layers, Mail, MapPin, Newspaper } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "../../app/providers";
@@ -12,7 +12,16 @@ const NAV_ITEMS = [
   { to: "/admin", label: "Overview", icon: ChartLine, exact: true },
   { to: "/admin/submissions", label: "Submissions", icon: FileText, exact: false },
   { to: "/admin/members", label: "Companies", icon: Building2, exact: false },
+  { to: "/admin/member-activity", label: "Tenders & Deals", icon: FileSpreadsheet, exact: false },
+  { to: "/admin/membership-plans", label: "Membership Plans", icon: Layers, exact: false },
+  { to: "/admin/services", label: "Services", icon: Briefcase, exact: false },
+  { to: "/admin/insights", label: "News & Insights", icon: Newspaper, exact: false },
   { to: "/admin/events", label: "Events", icon: CalendarDays, exact: false },
+  { to: "/admin/gallery", label: "Gallery", icon: Images, exact: false },
+  { to: "/admin/faqs", label: "FAQ", icon: HelpCircle, exact: false },
+  { to: "/admin/documents", label: "Reports & Policies", icon: FolderOpen, exact: false },
+  { to: "/admin/partners", label: "Partners", icon: Handshake, exact: false },
+  { to: "/admin/contact", label: "Contact & Map", icon: MapPin, exact: false },
   { to: "/admin/newsletter", label: "Newsletter", icon: Mail, exact: false },
 ];
 

@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { href } from "../../app/routes";
 import { IMG } from "../../data/images";
-import { EVENTS, isUpcoming, mapApiEvent } from "../../data/events";
+import type { ImgKey } from "../../data/images";
+import { isUpcoming, mapApiEvent } from "../../data/events";
 import type { ChamberEvent } from "../../data/events";
-import { getPublicEvents } from "../../api/public.api";
+import { getPublicEventBySlug } from "../../api/public.api";
 import Icon from "../../components/ui/Icon";
 import Share from "../../components/Share/Share";
 import PageMeta from "../../components/ui/PageMeta";
@@ -40,9 +41,11 @@ const timeZoneLabel = (e: ChamberEvent) => (e.city === "Baku" ? " (Baku time)" :
 /** Download an .ics file so the event can be added to any calendar app.
     Times are local to the event's city (see utcOffset) and are written in UTC. */
 function downloadIcs(e: ChamberEvent) {
-  const [from, to] = e.time.split(/[–-]/).map((t) => t.trim());
+  const [from = "09:00", to] = e.time.split(/[–-]/).map((t) => t.trim());
   const stamp = (day: string, hhmm: string) => {
-    const [h, m] = hhmm.split(":").map(Number);
+    const parts = hhmm.split(":").map(Number);
+    const h = Number.isFinite(parts[0]) ? parts[0] : 9;
+    const m = Number.isFinite(parts[1]) ? parts[1] : 0;
     const d = new Date(Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10), h - utcOffset(e, day), m));
     return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   };
@@ -72,26 +75,43 @@ function downloadIcs(e: ChamberEvent) {
 
 export default function EventDetail({ slugOverride }: { slugOverride?: string }) {
   const params = useParams<{ slug?: string }>();
-  const slug = slugOverride ?? params?.slug;
-  const staticEvent = EVENTS.find((e) => e.slug === slug);
-  const [dbEvent, setDbEvent] = useState<ChamberEvent | null>(null);
-  const [checkedDb, setCheckedDb] = useState(() => !slug?.startsWith("db-"));
+  const slug = slugOverride ?? params?.slug ?? "";
+  const [event, setEvent] = useState<ChamberEvent | null | undefined>(undefined);
 
   useEffect(() => {
-    if (staticEvent || !slug?.startsWith("db-")) return;
-    getPublicEvents()
+    if (!slug) {
+      setEvent(null);
+      return;
+    }
+    let active = true;
+    setEvent(undefined);
+    getPublicEventBySlug(slug)
       .then((res) => {
-        const match = res.events.map(mapApiEvent).find((e) => e.slug === slug) ?? null;
-        setDbEvent(match);
+        if (active) setEvent(mapApiEvent(res.event));
       })
-      .catch(() => undefined)
-      .finally(() => setCheckedDb(true));
-  }, [slug, staticEvent]);
+      .catch(() => {
+        if (active) setEvent(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [slug]);
 
-  const event = staticEvent ?? dbEvent;
-  if (!event && !checkedDb) return null;
+  if (event === undefined) {
+    return (
+      <article className="article">
+        <div className="article__inner">
+          <p>Loading event…</p>
+        </div>
+      </article>
+    );
+  }
+
   if (!event) return <NotFound />;
   const upcoming = isUpcoming(event);
+  const heroPreset = IMG[event.image as ImgKey] ?? IMG.conference;
+  const heroSrc = event.coverImageUrl || heroPreset.src;
+  const heroAlt = event.coverImageUrl ? event.title : heroPreset.alt;
 
   return (
     <article className="article">
@@ -103,6 +123,9 @@ export default function EventDetail({ slugOverride }: { slugOverride?: string })
           <div><dt><Icon name="calendar" size={18} /><span className="visually-hidden">Date</span></dt><dd>{formatDateRange(event.date, event.end)}</dd></div>
           <div><dt><Icon name="clock" size={18} /><span className="visually-hidden">Time</span></dt><dd>{event.time}{timeZoneLabel(event)}</dd></div>
           <div><dt><Icon name="pin" size={18} /><span className="visually-hidden">Location</span></dt><dd>{[event.venue, event.city].filter(Boolean).join(", ")}</dd></div>
+          {event.authorName && (
+            <div><dt><Icon name="users" size={18} /><span className="visually-hidden">Host</span></dt><dd>Hosted by <strong>{event.authorName}</strong></dd></div>
+          )}
         </dl>
 
         {upcoming ? (
@@ -123,20 +146,23 @@ export default function EventDetail({ slugOverride }: { slugOverride?: string })
         )}
 
         <figure className="article__hero">
-          <img src={IMG[event.image].src} alt={IMG[event.image].alt} decoding="async" fetchPriority="high" />
+          <img src={heroSrc} alt={heroAlt} decoding="async" fetchPriority="high" />
         </figure>
 
         <div className="article__body">
-          {event.body.map((block, i) =>
-            typeof block === "string" ? (
-              <p key={i}>{block}</p>
-            ) : (
+          {event.body.map((block, i) => {
+            if (typeof block === "string") {
+              return <p key={i}>{block}</p>;
+            }
+            const inlineImg = IMG[block.img as ImgKey];
+            if (!inlineImg) return null;
+            return (
               <figure key={i}>
-                <img src={IMG[block.img].src} alt={IMG[block.img].alt} loading="lazy" decoding="async" />
+                <img src={inlineImg.src} alt={inlineImg.alt} loading="lazy" decoding="async" />
                 {block.caption && <figcaption>{block.caption}</figcaption>}
               </figure>
-            )
-          )}
+            );
+          })}
         </div>
 
         <Share title={event.title} heading="Share this event" />

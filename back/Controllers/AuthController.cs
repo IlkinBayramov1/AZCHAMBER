@@ -12,7 +12,7 @@ namespace AzChamber.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/auth")]
-public sealed class AuthController(AppDbContext db, TokenService tokens) : ControllerBase
+public sealed class AuthController(AppDbContext db, TokenService tokens, EmailService emailService) : ControllerBase
 {
     [HttpPost("register")]
     [EnableRateLimiting("auth")]
@@ -113,6 +113,71 @@ public sealed class AuthController(AppDbContext db, TokenService tokens) : Contr
         });
     }
 
+    [HttpGet("set-password/verify")]
+    [EnableRateLimiting("auth")]
+    public async Task<IActionResult> VerifyPasswordSetupToken([FromQuery] string? token, CancellationToken ct)
+    {
+        var user = await FindValidSetupUserAsync(token, ct);
+        return Ok(new
+        {
+            ok = true,
+            email = user.Email,
+            companyName = user.Company?.Name ?? "AZCHAM Member",
+        });
+    }
+
+    [HttpPost("set-password")]
+    [EnableRateLimiting("auth")]
+    public async Task<IActionResult> SetPassword([FromBody] SetPasswordRequest req, CancellationToken ct)
+    {
+        var user = await FindValidSetupUserAsync(req.Token, ct);
+
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.Password, 12);
+        user.Status = UserStatus.ACTIVE;
+        user.PasswordSetupTokenHash = null;
+        user.PasswordSetupExpiresAt = null;
+        user.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync(ct);
+
+        var loginPath = $"/member-portal?email={Uri.EscapeDataString(user.Email)}";
+        var loginUrl = emailService.BuildFrontendUrl(loginPath);
+        var dispatch = await emailService.SendAccountReadyEmailAsync(
+            user.Email,
+            user.Company?.Name ?? "AZCHAM Member",
+            loginUrl,
+            ct);
+
+        return Ok(new
+        {
+            ok = true,
+            email = user.Email,
+            loginPath,
+            loginEmailSent = dispatch.Sent,
+            emailMode = dispatch.Mode,
+            message = "Password created successfully. Use the login link to enter the Member Portal.",
+        });
+    }
+
+    private async Task<User> FindValidSetupUserAsync(string? rawToken, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(rawToken))
+        {
+            throw new AppException(400, "Password setup token is missing.");
+        }
+
+        var tokenHash = ContentConstants.HashTokenSha256(rawToken);
+        var user = await db.Users
+            .Include(u => u.Company)
+            .FirstOrDefaultAsync(u => u.PasswordSetupTokenHash == tokenHash, ct);
+
+        if (user is null || user.PasswordSetupExpiresAt is null || user.PasswordSetupExpiresAt <= DateTime.UtcNow)
+        {
+            throw new AppException(400, "This password setup link is invalid or has expired.");
+        }
+
+        return user;
+    }
+
     [Authorize]
     [HttpPatch("password")]
     public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest req, CancellationToken ct)
@@ -138,6 +203,10 @@ public sealed class AuthController(AppDbContext db, TokenService tokens) : Contr
         if (user is null || !BCrypt.Net.BCrypt.Verify(password, user.PasswordHash))
         {
             throw new AppException(401, "Invalid email or password.");
+        }
+        if (user.Status == UserStatus.PENDING)
+        {
+            throw new AppException(403, "Please set your password using the activation link sent to your email.");
         }
         if (user.Status != UserStatus.ACTIVE)
         {

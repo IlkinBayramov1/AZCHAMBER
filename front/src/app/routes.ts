@@ -17,6 +17,7 @@ export const ROUTES = {
   contact: { path: "/contact", label: "Contact" },
   portal: { path: "/member-portal", label: "Member login" },
   network: { path: "/country-network", label: "Our network" },
+  gallery: { path: "/gallery", label: "Gallery" },
 } as const;
 
 export type RouteKey = keyof typeof ROUTES;
@@ -63,6 +64,6 @@ export const MEGA: Partial<Record<RouteKey, { intro: string; links: [string, str
 export const FOOTER_NAV: [string, RouteKey[]][] = [
   ["AZCHAM", ["about", "membership", "members", "portal", "contact"]],
   ["Business", ["services", "trade", "invest", "doing"]],
-  ["Knowledge", ["insights", "resources", "events", "sectors"]],
+  ["Knowledge", ["insights", "gallery", "resources", "events", "sectors"]],
   ["International", ["partners", "network"]],
 ];

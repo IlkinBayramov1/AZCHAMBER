@@ -1,25 +1,11 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Public_Sans, Source_Serif_4 } from "next/font/google";
 import { SITE } from "./site";
 import { AuthProvider } from "./providers";
 import ScrollManager from "../components/ScrollManager/ScrollManager";
+import "../styles/fonts.css";
 import "../styles/theme.css";
 import "../styles/base.css";
-
-const publicSans = Public_Sans({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-public-sans",
-  display: "swap",
-});
-
-const sourceSerif = Source_Serif_4({
-  subsets: ["latin", "latin-ext"],
-  weight: ["500", "600"],
-  variable: "--font-source-serif",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -41,7 +27,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${publicSans.variable} ${sourceSerif.variable}`}>
+    <html lang="en">
       <body>
         <AuthProvider>
           <ScrollManager />

@@ -83,9 +83,9 @@ const blocks: Block[] = [
       { title: "Follow-up", text: "AZCHAM sends the recommendation to the institutions concerned and reports back to members on the response." },
     ] },
 
-  { t: "list", eyebrow: "Accountability", h: "Reports and policies", files: true, items: s("Annual Activity Report|Financial Report|Membership Report|Hungary–Azerbaijan Business Conditions Report|Work Plan|Statutes|Code of Conduct|Conflict of Interest Policy|Privacy Policy|Complaints and Dispute Resolution Policy|Membership Fee Policy|Terms of Use"), note: "These are placeholder files. Final documents will replace them as they are adopted and after each reporting period." },
+  { t: "list", eyebrow: "Accountability", h: "Reports and policies", files: true, items: s("Annual Activity Report|Financial Report|Membership Report|Business Environment Report|Strategic Development Report|Charter & Articles of Association|Code of Conduct|Conflict of Interest Policy|Privacy Policy|Complaints and Dispute Resolution Policy|Membership Fee Policy|Terms of Use"), note: "These are placeholder files. Final documents will replace them as they are adopted and after each reporting period." },
 
-  { t: "accordion", tone: "grey", eyebrow: "FAQ", h: "Frequently asked questions",
+  { t: "accordion", tone: "grey", eyebrow: "FAQ", h: "Frequently asked questions", faqPage: "about",
     items: [
       ["What is AZCHAM?", "The Azerbaijan Chamber of Commerce in Hungary: an independent, non-profit business association based in Budapest that supports trade and investment between Hungary and Azerbaijan in both directions."],
       ["Is AZCHAM a government body?", "No. It is a private association registered in Hungary. It is not affiliated with MKIK, the Azerbaijan Chamber of Commerce and Industry, either embassy or any state institution."],

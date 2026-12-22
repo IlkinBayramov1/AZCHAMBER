@@ -49,7 +49,7 @@ const blocks: Block[] = [
     p: ["We plan to collect basic data on trade and investment between Hungary and Azerbaijan, taken from official sources such as the Hungarian Central Statistical Office (KSH) and Azerbaijan's State Statistical Committee.", "Each dataset will show its source and date. An online dashboard may follow later."],
     points: ["Economic indicators", "Bilateral trade", "Import and export trends", "Sector data", "Investment data", "Member surveys", "Comparisons between the two countries"] },
 
-  { t: "accordion", h: "Resource questions",
+  { t: "accordion", h: "Resource questions", faqPage: "resources",
     items: [
       ["How do I get members-only documents?", "Log in to the Member Portal. Members-only documents are marked in the library."],
       ["How often are guides updated?", "We review guides regularly, and each shows the date it was last updated."],

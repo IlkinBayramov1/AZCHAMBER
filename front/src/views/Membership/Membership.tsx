@@ -23,7 +23,7 @@ const blocks: Block[] = [
       { icon: "handshake", title: "Service providers and offers", text: "Contacts for vetted interpreters, lawyers and accountants, and special terms from other members.", points: ["Vetted service providers", "Member discounts", "Priority event registration"] },
     ] },
 
-  { t: "tiers", tone: "grey", h: "Membership categories", d: "Choose the category that matches your organisation. Membership types and voting rights are set out in AZCHAM's statutes.",
+  { t: "tiers", tone: "grey", h: "Membership categories", dynamic: true, d: "Choose the category that matches your organisation. Membership types and voting rights are set out in AZCHAM's statutes.",
     note: "Fees will be published in EUR or HUF after the Board approves them, together with any limits and final package terms.",
     items: [
       { name: "Individual", tag: "Professionals", for: "Entrepreneurs, consultants, interpreters and other professionals working with both countries.", points: ["Networking events", "Seminars and briefings", "Member community", "Member newsletter"] },
@@ -54,7 +54,7 @@ const blocks: Block[] = [
       { title: "Activation", text: "We activate your Member Portal account, add your profile to the directory and arrange a welcome call." },
     ] },
 
-  { t: "accordion", h: "Membership questions",
+  { t: "accordion", h: "Membership questions", faqPage: "membership",
     items: [
       ["How long does approval take?", "The timeline will be confirmed at launch. We review complete applications as quickly as we can and tell you at each step where things stand."],
       ["Can an Azerbaijani company join without a Hungarian entity?", "Yes. Companies registered in Azerbaijan or elsewhere can join without a company in Hungary."],

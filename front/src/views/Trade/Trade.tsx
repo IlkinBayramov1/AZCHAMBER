@@ -51,7 +51,7 @@ const blocks: Block[] = [
     ] },
 
 
-  { t: "accordion", tone: "grey", h: "Trade questions",
+  { t: "accordion", tone: "grey", h: "Trade questions", faqPage: "trade",
     items: [
       ["Can AZCHAM clear my goods through customs?", "No. Customs clearance in Hungary or Azerbaijan is done by licensed customs brokers. We give general guidance and refer you to brokers we know."],
       ["How are opportunity listings checked?", "Our team checks the company and the content of each listing before it is published."],

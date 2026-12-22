@@ -1,19 +1,11 @@
 import type { ImgKey } from "./images";
+import type { PublicEventItem } from "../api/public.api";
 
-/**
- * Events for /events and /events/:slug.
- *
- * IMPORTANT: these are SAMPLE events written to show the layout. Replace them with the
- * real programme (or load it from the API) before launch.
- *
- * Whether an event is upcoming or past is worked out from today's date, so the lists and
- * calendar stay correct without editing. Body: each string is a paragraph; an { img }
- * item places a photo between paragraphs.
- */
 export type EventType = "Forum" | "Conference" | "Workshop" | "Networking" | "Roundtable" | "Webinar" | "Matchmaking";
 export type EventBlock = string | { img: ImgKey; caption?: string };
 
 export type ChamberEvent = {
+  id?: string;
   slug: string;
   title: string;
   date: string; // first day, ISO "2027-01-14"
@@ -23,7 +15,9 @@ export type ChamberEvent = {
   venue?: string;
   type: EventType;
   image: ImgKey;
-  body: EventBlock[];
+  coverImageUrl?: string | null;
+  authorName?: string | null;
+  body: (string | { img: string; caption?: string })[];
 };
 
 export const EVENT_TYPES: EventType[] = ["Forum", "Conference", "Workshop", "Networking", "Roundtable", "Webinar", "Matchmaking"];
@@ -161,43 +155,23 @@ export const todayIso = () => {
 };
 
 /** An event is upcoming until its last day has passed. */
-export const isUpcoming = (e: ChamberEvent, today = todayIso()) => (e.end ?? e.date) >= today;
+export const isUpcoming = (e: Pick<ChamberEvent, "date" | "end">, today = todayIso()) => (e.end ?? e.date) >= today;
 
-const CATEGORY_TO_TYPE: Record<string, EventType> = {
-  Forums: "Forum",
-  Forum: "Forum",
-  Conference: "Conference",
-  Conferences: "Conference",
-  Training: "Workshop",
-  Workshop: "Workshop",
-  Workshops: "Workshop",
-  Networking: "Networking",
-  Roundtable: "Roundtable",
-  Webinar: "Webinar",
-  Matchmaking: "Matchmaking",
-  Delegations: "Conference",
-};
-
-/** Maps a backend Event record to the ChamberEvent display model. */
-export function mapApiEvent(ev: {
-  id: string;
-  title: string;
-  category: string;
-  summary: string;
-  location?: string | null;
-  eventDate?: string | null;
-  createdAt: string;
-}): ChamberEvent {
-  const dateSource = ev.eventDate || ev.createdAt;
-  const isoDate = dateSource ? dateSource.slice(0, 10) : todayIso();
+/** Maps a backend PublicEventItem record to the ChamberEvent display model. */
+export function mapApiEvent(ev: PublicEventItem): ChamberEvent {
   return {
-    slug: `db-${ev.id}`,
+    id: ev.id,
+    slug: ev.slug,
     title: ev.title,
-    date: isoDate,
-    time: "10:00–12:00",
-    city: ev.location || "Budapest",
-    type: CATEGORY_TO_TYPE[ev.category] ?? "Forum",
-    image: "conference",
-    body: [ev.summary],
+    date: ev.date || todayIso(),
+    end: ev.end ?? undefined,
+    time: ev.time || "10:00–12:00",
+    city: ev.city || "Budapest",
+    venue: ev.venue ?? undefined,
+    type: (EVENT_TYPES.includes(ev.type as EventType) ? ev.type : "Forum") as EventType,
+    image: (ev.imageKey || "conference") as ImgKey,
+    coverImageUrl: ev.coverImageUrl ?? null,
+    authorName: ev.authorName ?? null,
+    body: ev.body,
   };
 }

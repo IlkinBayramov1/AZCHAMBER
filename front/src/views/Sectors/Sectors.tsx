@@ -39,7 +39,7 @@ const blocks: Block[] = [
     ] },
 
 
-  { t: "accordion", tone: "grey", h: "Sector questions",
+  { t: "accordion", tone: "grey", h: "Sector questions", faqPage: "sectors",
     items: [
       ["Where does sector data come from?", "From official sources such as the Hungarian Central Statistical Office and the State Statistics Committee of Azerbaijan, always with source and date."],
       ["Can my company be listed on a sector page?", "Member companies can appear on sector pages. Listing criteria will be published."],

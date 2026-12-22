@@ -19,6 +19,7 @@ JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
 
 var jwtSection = builder.Configuration.GetSection("Jwt");
 builder.Services.Configure<JwtSettings>(jwtSection);
+builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("Smtp"));
 var jwtSettings = jwtSection.Get<JwtSettings>() ?? new JwtSettings();
 if (string.IsNullOrWhiteSpace(jwtSettings.Secret) || jwtSettings.Secret.Length < 16)
 {
@@ -34,6 +35,8 @@ if (string.IsNullOrWhiteSpace(connString))
 builder.Services.AddDbContext<AppDbContext>(opt => opt.UseNpgsql(connString));
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<FileStorageService>();
+builder.Services.AddScoped<EmailService>();
+builder.Services.AddScoped<ContentService>();
 
 builder.Services.AddControllers()
     .AddJsonOptions(opt =>

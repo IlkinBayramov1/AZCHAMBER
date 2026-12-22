@@ -56,3 +56,23 @@ export function changePassword(currentPassword: string, newPassword: string) {
     body: JSON.stringify({ currentPassword, newPassword }),
   });
 }
+
+export function verifyPasswordSetupToken(token: string) {
+  return apiRequest<{ ok: boolean; email: string; companyName: string }>(
+    `/auth/set-password/verify?token=${encodeURIComponent(token)}`
+  );
+}
+
+export function completePasswordSetup(token: string, password: string) {
+  return apiRequest<{
+    ok: boolean;
+    email: string;
+    loginPath: string;
+    loginEmailSent: boolean;
+    emailMode: string;
+    message: string;
+  }>("/auth/set-password", {
+    method: "POST",
+    body: JSON.stringify({ token, password }),
+  });
+}

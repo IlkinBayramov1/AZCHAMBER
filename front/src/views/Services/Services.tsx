@@ -17,7 +17,7 @@ const blocks: Block[] = [
       "Every request follows the same steps. We ask what you need, send a written quotation, agree the scope with you, do the work and check in with you afterwards.",
     ] },
 
-  { t: "explorer", tone: "grey", h: "Service directory", d: "Select a service to see what is included, then request it through the Contact page.",
+  { t: "explorer", tone: "grey", h: "Service directory", dynamicServices: true, d: "Select a service to see what is included, then request it through the Contact page.",
     items: withRequestLinks([
       { label: "Market briefings", title: "Market briefings", text: "Short written or spoken briefings on Azerbaijan for Hungarian companies, and on Hungary and the EU market for Azerbaijani companies. We focus on the questions you need answered first.", points: ["Country briefing on Azerbaijan or Hungary", "Sector overview", "Main competitors and price levels", "Rules and permits to check before entry", "Business customs and meeting etiquette", "Sources for further reading"] },
       { label: "Partner search & B2B introductions", title: "Partner search & B2B introductions", text: "We look for suitable companies in the other country, ask whether they are interested and set up meetings. You receive a shortlist, not a list of addresses.", points: ["Distributor and agent search", "Supplier search", "Buyer search", "Joint venture partner search", "Checking the counterpart's interest", "One-to-one meetings in person or online", "Introductions within the member network"] },
@@ -56,7 +56,7 @@ const blocks: Block[] = [
     ] },
 
 
-  { t: "accordion", h: "Service questions",
+  { t: "accordion", h: "Service questions", faqPage: "services",
     items: [
       ["Do I need to be a member to use services?", "No. Services are open to members and non-members. Members pay member rates and their requests are handled first."],
       ["How is pricing determined?", "Each request receives its own quotation based on scope, effort and timing. Fees are to be announced."],

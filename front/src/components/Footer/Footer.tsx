@@ -1,18 +1,41 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ROUTES, FOOTER_NAV, href } from "../../app/routes";
 import { SITE } from "../../app/site";
+import { getPublicDocuments } from "../../api/public.api";
+import type { PublicDocumentItem } from "../../api/public.api";
 import "./Footer.css";
 
-// Legal documents open as PDFs in a new tab. The files in public/documents are templates until the final texts are ready.
-const LEGAL: [string, string][] = [
-  ["Privacy policy", "/documents/privacy-policy.pdf"],
-  ["Terms of use", "/documents/terms-of-use.pdf"],
-  ["Membership terms", "/documents/membership-terms.pdf"],
-  ["Accessibility", "/documents/accessibility-statement.pdf"],
+// Default fallback until dynamic Footer documents load from /api/v1/public/documents?footer=true.
+const FALLBACK_LEGAL: { id: string; title: string; url: string }[] = [
+  { id: "privacy", title: "Privacy Policy", url: "/documents/privacy-policy.pdf" },
+  { id: "terms", title: "Terms of Use", url: "/documents/terms-of-use.pdf" },
+  { id: "membership-terms", title: "Membership Terms", url: "/documents/membership-terms.pdf" },
+  { id: "accessibility", title: "Accessibility Statement", url: "/documents/accessibility-statement.pdf" },
 ];
 
 export default function Footer() {
   const social = SITE.social.filter((s) => s.url);
+  const [remoteLegal, setRemoteLegal] = useState<PublicDocumentItem[] | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    getPublicDocuments(true)
+      .then((res) => {
+        if (active) setRemoteLegal(res.documents);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const legalLinks =
+    remoteLegal !== null
+      ? remoteLegal.map((d) => ({ id: d.id, title: d.title, url: d.downloadUrl || "#" }))
+      : FALLBACK_LEGAL;
 
   return (
     <footer className="site-footer">
@@ -54,17 +77,19 @@ export default function Footer() {
 
       <div className="site-footer__bottom">
         <div className="wrap site-footer__bottom-inner">
-          <ul className="site-footer__links" aria-label="Legal">
-            {LEGAL.map(([label, file]) => (
-              <li key={label}>
-                <a href={file} target="_blank" rel="noopener">
-                  {label}
-                  <span className="site-footer__pdf" aria-hidden="true">PDF</span>
-                  <span className="visually-hidden"> (PDF, opens in a new tab)</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          {legalLinks.length > 0 && (
+            <ul className="site-footer__links" aria-label="Legal">
+              {legalLinks.map((doc) => (
+                <li key={doc.id}>
+                  <a href={doc.url} target="_blank" rel="noopener noreferrer">
+                    {doc.title}
+                    <span className="site-footer__pdf" aria-hidden="true">PDF</span>
+                    <span className="visually-hidden"> (PDF, opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
           {social.length > 0 && (
             <ul className="site-footer__links" aria-label="Social media">
               {social.map((s) => (

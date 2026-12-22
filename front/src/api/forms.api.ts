@@ -8,13 +8,23 @@ export type FormSubmissionResponse = {
   message: string;
 };
 
-export function submitForm(category: FormCategory, payload: Record<string, string>, files?: File[]) {
+export function submitForm(
+  category: FormCategory,
+  payload: Record<string, string>,
+  files?: File[],
+  fileRoles?: string[]
+) {
   if (files && files.length > 0) {
     const fd = new FormData();
     fd.append("category", category);
     fd.append("payload", JSON.stringify(payload));
-    files.forEach(f => fd.append("files", f));
-    return apiRequest<FormSubmissionResponse>("/forms/submit", { method: "POST", body: fd });
+    files.forEach((f, idx) => {
+      fd.append("files", f);
+      if (fileRoles && fileRoles[idx]) {
+        fd.append("fileRoles", fileRoles[idx]);
+      }
+    });
+    return apiRequest<FormSubmissionResponse>("/forms/submit", { method: "POST", body: fd, timeoutMs: 60000 });
   }
   return apiRequest<FormSubmissionResponse>("/forms/submit", {
     method: "POST",

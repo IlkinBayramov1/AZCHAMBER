@@ -77,7 +77,7 @@ const blocks: Block[] = [
       { title: "Licences & staff", text: "Get sector licences where needed, and register employment contracts and work permits." },
     ] },
 
-  { t: "accordion", tone: "grey", h: "Common questions from Hungarian and EU companies",
+  { t: "accordion", tone: "grey", h: "Common questions from Hungarian and EU companies", faqPage: "doing-business",
     items: [
       ["Can a foreigner own 100% of a company?", "In most sectors, yes. Some regulated activities have their own rules, so check with a lawyer."],
       ["How long does registration take?", "Registering a commercial entity is fairly quick, especially online. The total setup time depends on documents, banking and licences."],

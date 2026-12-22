@@ -37,7 +37,12 @@ const blocks: Block[] = [
 
   { t: "feature", img: "skyline", h: "Only confirmed partners",
     quote: "We list an organisation as a partner only after an agreement has been signed.",
-    text: "Possible areas of cooperation are described as possibilities. Names, logos and the type and date of each signed agreement will appear on this page once agreements are in place. At present no partners are listed." },
+    text: "Possible areas of cooperation are described as possibilities. Names, logos and the type and date of each signed agreement appear in the Our Partners section below as agreements are concluded." },
+
+  { t: "partners", tone: "grey", eyebrow: "Confirmed agreements", h: "Our Partners",
+    d: "Chambers, associations, institutions, universities and corporate partners working with AZCHAM.",
+    emptyText: "No confirmed partners are published yet. Signed organisations added by the AZCHAM secretariat will appear here.",
+    link: ["Propose a partnership", "/contact?inquiry-type=Partnership", "contact-form"] },
 
   { t: "columns", h: "Partnership process", d: "Six steps from a first proposal to a working partnership.", link: ["Propose a partnership", "/contact?inquiry-type=Partnership", "contact-form"],
     items: [
@@ -60,7 +65,7 @@ const blocks: Block[] = [
     ] },
 
 
-  { t: "accordion", h: "Partnership questions",
+  { t: "accordion", h: "Partnership questions", faqPage: "partnerships",
     items: [
       ["Is there a fee to become a partner?", "Institutional partnerships are expected to have no fee. Terms for corporate partnership and sponsorship are to be announced."],
       ["Can an organisation outside Hungary and Azerbaijan become a partner?", "Yes. Chambers, associations and companies from other countries can propose cooperation if it helps business between Hungary and Azerbaijan."],

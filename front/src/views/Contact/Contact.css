@@ -80,7 +80,12 @@
   border-radius: var(--radius);
   background: var(--mist);
 }
-.contact__map figcaption { margin-top: var(--space-3); }
+.contact__map figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
 .contact__map a {
   display: inline-flex;
   align-items: center;
